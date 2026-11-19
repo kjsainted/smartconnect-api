@@ -1,0 +1,35 @@
+{% load static %}
+<!doctype html>
+<html lang="es-CL" data-tema="oscuro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmartConnect · Acceso a viviendas</title>
+  <link rel="icon" href="{% static 'web/img/logo.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'web/css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'web/css/layout.css' %}">
+  <script type="module" src="{% static 'web/js/app.js' %}"></script>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <nav id="nav" aria-label="Navegación principal"></nav>
+    <div class="motto"><strong>SmartConnect</strong><span>Acceso a viviendas</span></div>
+    <div class="meta"><span>Entrega 1</span><span>TI3041 · Unidad 3</span><span id="connection" role="status">Conectando…</span></div>
+    <header class="hero">
+      <span id="module-label" class="tag">MÓDULO · PERSONAS</span>
+      <h1 id="title">Personas</h1>
+      <button id="create" class="pill">Nueva persona</button>
+    </header>
+    <section id="cards" aria-label="Registros"></section>
+    <div id="caption" aria-live="polite">Cargando…</div>
+    <section id="panel" role="region" aria-labelledby="panel-title" hidden></section>
+    <div id="actions" aria-label="Acciones del registro">
+      <button id="edit">Editar</button><button id="delete">Eliminar</button>
+      <a id="json" target="_blank" rel="noopener">Ver JSON en la API</a>
+      <button id="copy">Copiar ID</button><a href="/admin/" target="_blank" rel="noopener">Admin de Django</a>
+    </div>
+    <span class="logo" aria-hidden="true"></span>
+  </main>
+</body>
+</html>
+

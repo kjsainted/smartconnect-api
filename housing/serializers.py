@@ -1,0 +1,84 @@
+from rest_framework import serializers
+from rest_framework.validators import UniqueValidator
+
+from people.models import Person
+from .models import Dwelling, DwellingMembership, OWNER_ROLES, Site
+
+
+class OwnerSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Person
+        fields = ("id", "first_name", "last_name")
+
+
+class SiteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Site
+        fields = ("id", "name", "administrator")
+
+
+class MembershipSerializer(serializers.ModelSerializer):
+    person = OwnerSerializer(read_only=True)
+    role_label = serializers.CharField(source="get_role_display", read_only=True)
+
+    class Meta:
+        model = DwellingMembership
+        fields = ("person", "role", "role_label", "since", "assigned_by")
+
+
+class DwellingSerializer(serializers.ModelSerializer):
+    site_name = serializers.CharField(source="site.name", read_only=True)
+    kind_label = serializers.CharField(source="get_kind_display", read_only=True)
+    owners = serializers.SerializerMethodField()
+    memberships = MembershipSerializer(many=True, read_only=True)
+    owner_ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1), write_only=True, allow_empty=False,
+        error_messages={"empty": "Selecciona al menos un propietario."},
+    )
+
+    class Meta:
+        model = Dwelling
+        fields = ("id", "code", "description", "site", "site_name", "kind", "kind_label",
+                  "owners", "owner_ids", "memberships")
+        extra_kwargs = {
+            "code": {"validators": [UniqueValidator(queryset=Dwelling.objects.all(),
+                                                   message="Ya existe una vivienda con este código.")]},
+            "site": {"error_messages": {"does_not_exist": "El terreno seleccionado no existe."}},
+        }
+
+    def get_owners(self, dwelling):
+        owners = [link.person for link in dwelling.memberships.all() if link.role in OWNER_ROLES]
+        return OwnerSerializer(owners, many=True).data
+
+    def validate_owner_ids(self, values):
+        if len(values) != len(set(values)):
+            raise serializers.ValidationError("Los propietarios no pueden repetirse.")
+        if Person.objects.filter(pk__in=values).count() != len(values):
+            raise serializers.ValidationError("Uno o más propietarios no existen.")
+        if self.instance and self.instance.memberships.filter(person_id__in=values).exclude(role__in=OWNER_ROLES).exists():
+            raise serializers.ValidationError("Una persona seleccionada ya tiene otro rol en esta vivienda.")
+        return values
+
+    def replace_owners(self, dwelling, owner_ids):
+        # Cambiar propietarios conserva arrendatarios, convivientes y fechas de vínculos vigentes.
+        links = dwelling.memberships.filter(role__in=OWNER_ROLES)
+        links.exclude(person_id__in=owner_ids).delete()
+        retained = set(links.values_list("person_id", flat=True))
+        DwellingMembership.objects.bulk_create([
+            DwellingMembership(dwelling=dwelling, person_id=person_id)
+            for person_id in owner_ids if person_id not in retained
+        ])
+
+    def create(self, validated_data):
+        owner_ids = validated_data.pop("owner_ids")
+        dwelling = Dwelling.objects.create(**validated_data)
+        self.replace_owners(dwelling, owner_ids)
+        return dwelling
+
+    def update(self, instance, validated_data):
+        owner_ids = validated_data.pop("owner_ids", None)
+        instance = super().update(instance, validated_data)
+        if owner_ids is not None:
+            self.replace_owners(instance, owner_ids)
+        return instance
+

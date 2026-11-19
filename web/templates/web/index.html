@@ -12,6 +12,9 @@
 </head>
 <body>
   <main class="stage" id="stage">
+    <div class="maquette" aria-hidden="true">
+      <img src="{% static 'web/img/maqueta.webp' %}" alt="" width="600" height="600">
+    </div>
     <nav id="nav" aria-label="Navegación principal"></nav>
     <div class="motto"><strong>SmartConnect</strong><span>Acceso a viviendas</span></div>
     <div class="meta"><span>Entrega 1</span><span>TI3041 · Unidad 3</span><span id="connection" role="status">Conectando…</span></div>
@@ -22,14 +25,18 @@
     </header>
     <section id="cards" aria-label="Registros"></section>
     <div id="caption" aria-live="polite">Cargando…</div>
+    <div class="carousel-tools" role="group" aria-label="Recorrer registros">
+      <button id="previous" aria-label="Registro anterior" title="Registro anterior (←)">←</button>
+      <button id="next" aria-label="Registro siguiente" title="Registro siguiente (→)">→</button>
+    </div>
     <section id="panel" role="region" aria-labelledby="panel-title" hidden></section>
     <div id="actions" aria-label="Acciones del registro">
       <button id="edit">Editar</button><button id="delete">Eliminar</button>
       <a id="json" target="_blank" rel="noopener">Ver JSON en la API</a>
       <button id="copy">Copiar ID</button><a href="/admin/" target="_blank" rel="noopener">Admin de Django</a>
     </div>
+    <button id="theme" aria-label="Activar tema claro" title="Activar tema claro"><span aria-hidden="true"></span></button>
     <span class="logo" aria-hidden="true"></span>
   </main>
 </body>
 </html>
-

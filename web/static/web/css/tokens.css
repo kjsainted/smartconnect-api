@@ -19,9 +19,9 @@
   --panel-x: 620px; --panel-y: 160px; --panel-w: 510px; --panel-h: 640px;
   --logo-size: 56px; --logo-right: 26px; --logo-bottom: 26px;
   --line-radius: 4.5px; --pill-radius: 16px;
+  --panel-rule: color-mix(in srgb, var(--blush) 42%, transparent);
 }
 :root[data-tema="claro"] {
   --color-fondo: var(--milk); --color-texto: var(--plum); --color-apoyo: var(--mauve);
   --color-activa: var(--plum); --active-ink: var(--milk);
 }
-

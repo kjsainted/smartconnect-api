@@ -20,13 +20,18 @@ const MODULES = {
     endpoint: "/api/viviendas/", singular:"vivienda", plural:"Viviendas", state:"activo",
     fields: [
       {name:"code", label:"Código", type:"text", required:true, max:20},
+      {name:"site", label:"Terreno", type:"select", required:true, optionsUrl:"/api/terrenos/"},
+      {name:"kind", label:"Tipo de vivienda", type:"select", required:true,
+       options:[{id:"HOUSE",name:"Casa"},{id:"APARTMENT",name:"Departamento"}]},
       {name:"description", label:"Descripción", type:"text", required:false, max:200},
       {name:"owner_ids", label:"Propietarios", type:"checkboxes", required:true, source:"people", read:"owners"}
     ],
     title: h => h.code, short: h => h.code,
     summary: h => [h.description, h.owners.length + (h.owners.length === 1 ? " propietario" : " propietarios")],
-    detail: h => [["ID",h.id],["Código",h.code],["Descripción",h.description],
-      ["Propietarios",h.owners.map(p => personName(p) + " · ID " + p.id).join("\n")]]
+    detail: h => [["ID",h.id],["Código",h.code],["Terreno",h.site_name],["Tipo",h.kind_label],["Descripción",h.description],
+      ["Propietarios",h.owners.map(p => personName(p) + " · ID " + p.id).join("\n")],
+      ["Participación por persona",h.memberships.map(m => personName(m.person) + " · " + m.role_label +
+        (m.assigned_by ? " · Asignó la persona con ID " + m.assigned_by : "") + (m.since ? " · Desde " + m.since : "")).join("\n")]]
   },
   credentials: {plural:"Credenciales",state:"proximamente"},
   accessPoints: {plural:"Puntos de acceso",state:"proximamente"}
@@ -217,6 +222,18 @@ async function showForm(editing) {
           box.append(label);
         }
         group.append(box);
+      } else if (field.type === "select") {
+        const options = field.options || await request(field.optionsUrl);
+        if (rev !== panelRevision) return;
+        const label = element("label",field.label), select = element("select");
+        label.htmlFor=fieldId; select.id=fieldId; select.name=field.name; select.required=field.required;
+        select.setAttribute("aria-describedby",fieldId+"-error");
+        const blank=element("option","Seleccionar…"); blank.value=""; select.append(blank);
+        for (const item of options) {
+          const option=element("option",item.name); option.value=item.id; select.append(option);
+        }
+        select.value=record[field.name] || "";
+        group.append(label,select);
       } else {
         const label=element("label",field.label); label.htmlFor=fieldId;
         const input=element("input");

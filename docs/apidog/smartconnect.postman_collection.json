@@ -28,6 +28,11 @@
       "key": "existing_email",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "site_id",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -451,7 +456,8 @@
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
                   "const home = pm.response.json()[0];",
                   "pm.collectionVariables.set(\"existing_code\", home.code);",
-                  "pm.collectionVariables.set(\"owner_id\", home.owners[0].id);"
+                  "pm.collectionVariables.set(\"owner_id\", home.owners[0].id);",
+                  "pm.collectionVariables.set(\"site_id\", home.site);"
                 ]
               }
             }
@@ -484,7 +490,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"code\": \"PR-901\",\n  \"description\": \"Vivienda de prueba\",\n  \"owner_ids\": [\n    {{owner_id}}\n  ]\n}",
+              "raw": "{\n  \"site\": {{site_id}},\n  \"kind\": \"APARTMENT\",\n  \"code\": \"PR-901\",\n  \"description\": \"Vivienda de prueba\",\n  \"owner_ids\": [\n    {{owner_id}}\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -570,7 +576,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"code\": \"PR-901\",\n  \"description\": \"Vivienda actualizada\",\n  \"owner_ids\": [\n    {{owner_id}}\n  ]\n}",
+              "raw": "{\n  \"site\": {{site_id}},\n  \"kind\": \"APARTMENT\",\n  \"code\": \"PR-901\",\n  \"description\": \"Vivienda actualizada\",\n  \"owner_ids\": [\n    {{owner_id}}\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -740,7 +746,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"code\": \"PR-902\",\n  \"owner_ids\": []\n}",
+              "raw": "{\n  \"site\": {{site_id}},\n  \"kind\": \"APARTMENT\",\n  \"code\": \"PR-902\",\n  \"owner_ids\": []\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -787,7 +793,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"code\": \"{{existing_code}}\",\n  \"description\": \"Vivienda de prueba\",\n  \"owner_ids\": [\n    {{owner_id}}\n  ]\n}",
+              "raw": "{\n  \"site\": {{site_id}},\n  \"kind\": \"APARTMENT\",\n  \"code\": \"{{existing_code}}\",\n  \"description\": \"Vivienda de prueba\",\n  \"owner_ids\": [\n    {{owner_id}}\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -834,7 +840,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"code\": \"PR-901\",\n  \"description\": \"Vivienda de prueba\",\n  \"owner_ids\": [\n    {{owner_id}},\n    {{owner_id}}\n  ]\n}",
+              "raw": "{\n  \"site\": {{site_id}},\n  \"kind\": \"APARTMENT\",\n  \"code\": \"PR-901\",\n  \"description\": \"Vivienda de prueba\",\n  \"owner_ids\": [\n    {{owner_id}},\n    {{owner_id}}\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -881,7 +887,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"code\": \"PR-901\",\n  \"description\": \"Vivienda de prueba\",\n  \"owner_ids\": [\n    2147483647\n  ]\n}",
+              "raw": "{\n  \"site\": {{site_id}},\n  \"kind\": \"APARTMENT\",\n  \"code\": \"PR-901\",\n  \"description\": \"Vivienda de prueba\",\n  \"owner_ids\": [\n    2147483647\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"

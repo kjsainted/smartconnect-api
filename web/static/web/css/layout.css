@@ -1,7 +1,7 @@
 * { box-sizing: border-box; }
 html,body { margin: 0; height: 100%; overflow: hidden; }
 body { background: var(--color-fondo); font: 14px var(--fuente); color: var(--color-texto); }
-button,a,input { font: inherit; } button,a { color: inherit; } button { cursor:pointer; }
+button,a,input,select { font: inherit; } button,a { color: inherit; } button { cursor:pointer; }
 button { border:0; padding:0; background:transparent; }
 a { text-decoration:none; }
 button:disabled, [aria-disabled="true"] { cursor:default; }
@@ -57,7 +57,7 @@ h2 { font-size:34px; font-weight:400; line-height:1.08; margin:0; overflow-wrap:
 .close { font-size:26px; line-height:1; }
 dl,dd { margin:0; } dt,.field>label,legend { font-size:14px; }
 dd { font-size:23px; border-bottom:1px solid var(--dust); padding:3px 0 14px; margin-bottom:15px; overflow-wrap:anywhere; }
-.field { margin-bottom:13px; } input:not([type=checkbox]) { display:block; width:100%; padding:8px 10px; margin-top:3px;
+.field { margin-bottom:13px; } select,input:not([type=checkbox]) { display:block; width:100%; padding:8px 10px; margin-top:3px;
   border:1px solid var(--dust); border-radius:0; background:var(--milk); color:var(--plum); }
 fieldset { border:1px solid var(--dust); padding:8px 12px; margin:0; max-height:190px; overflow:auto; }
 fieldset label { display:block; font-size:16px; } input[type=checkbox] { accent-color:var(--plum); }

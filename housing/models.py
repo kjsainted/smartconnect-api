@@ -3,10 +3,25 @@ from django.db import models
 from people.models import Person
 
 
+class Site(models.Model):
+    name = models.CharField("nombre", max_length=100, unique=True)
+    administrator = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="managed_sites")
+
+    def __str__(self):
+        return self.name
+
+
 class Dwelling(models.Model):
+    class Kind(models.TextChoices):
+        HOUSE = "HOUSE", "Casa"
+        APARTMENT = "APARTMENT", "Departamento"
+
     code = models.CharField("código", max_length=20, unique=True)
     description = models.CharField("descripción", max_length=200, blank=True)
-    owners = models.ManyToManyField(Person, through="Ownership", related_name="dwellings")
+    site = models.ForeignKey(Site, on_delete=models.PROTECT, related_name="dwellings")
+    kind = models.CharField("tipo", max_length=12, choices=Kind.choices)
+    members = models.ManyToManyField(Person, through="DwellingMembership",
+                                     through_fields=("dwelling", "person"), related_name="dwellings")
 
     class Meta:
         verbose_name = "vivienda"
@@ -16,11 +31,25 @@ class Dwelling(models.Model):
         return self.code
 
 
-class Ownership(models.Model):
-    person = models.ForeignKey(Person, on_delete=models.PROTECT)
-    dwelling = models.ForeignKey(Dwelling, on_delete=models.CASCADE)
+class DwellingMembership(models.Model):
+    class Role(models.TextChoices):
+        ADMIN_OWNER = "ADMIN_OWNER", "Propietario administrador"
+        OWNER = "OWNER", "Propietario"
+        TENANT = "TENANT", "Arrendatario"
+        COHABITANT = "COHABITANT", "Conviviente"
+
+    person = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="dwelling_links")
+    dwelling = models.ForeignKey(Dwelling, on_delete=models.CASCADE, related_name="memberships")
+    role = models.CharField("participación", max_length=16, choices=Role.choices, default=Role.OWNER)
     since = models.DateField("desde", null=True, blank=True)
+    assigned_by = models.ForeignKey(Person, on_delete=models.SET_NULL, null=True, blank=True,
+                                    related_name="assigned_links")
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=["person", "dwelling"], name="unique_person_dwelling")]
+        constraints = [
+            models.UniqueConstraint(fields=["person", "dwelling"], name="unique_person_dwelling"),
+        ]
+
+
+OWNER_ROLES = (DwellingMembership.Role.ADMIN_OWNER, DwellingMembership.Role.OWNER)
 

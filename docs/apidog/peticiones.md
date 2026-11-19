@@ -21,16 +21,16 @@ Con Django iniciado y los datos de `seed_demo` cargados, importa `smartconnect.p
 | Operación | Método | URL | Cuerpo JSON | HTTP esperado |
 |---|---|---|---|---:|
 | Listar | GET | `{{base_url}}/api/viviendas/` | — | 200 |
-| Crear | POST | `{{base_url}}/api/viviendas/` | `{"code": "PR-901","description": "Vivienda de prueba","owner_ids": [{{owner_id}}]}` | 201 |
+| Crear | POST | `{"site":{{site_id}},"kind":"APARTMENT",{base_url}}/api/viviendas/` | `{"site":{{site_id}},"kind":"APARTMENT","code": "PR-901","description": "Vivienda de prueba","owner_ids": [{{owner_id}}]}` | 201 |
 | Consultar | GET | `{{base_url}}/api/viviendas/{{id}}/` | — | 200 |
-| Actualizar | PUT | `{{base_url}}/api/viviendas/{{id}}/` | `{"code": "PR-901","description": "Vivienda actualizada","owner_ids": [{{owner_id}}]}` | 200 |
+| Actualizar | PUT | `{"site":{{site_id}},"kind":"APARTMENT",{base_url}}/api/viviendas/{{id}}/` | `{"site":{{site_id}},"kind":"APARTMENT","code": "PR-901","description": "Vivienda actualizada","owner_ids": [{{owner_id}}]}` | 200 |
 | Modificar un campo | PATCH | `{{base_url}}/api/viviendas/{{id}}/` | `{"description": "Descripción parcial"}` | 200 |
 | Eliminar | DELETE | `{{base_url}}/api/viviendas/{{id}}/` | — | 204 |
 | Comprobar eliminación | GET | `{{base_url}}/api/viviendas/{{id}}/` | — | 404 |
-| Rechazar datos inválidos | POST | `{{base_url}}/api/viviendas/` | `{"code": "PR-902","owner_ids": []}` | 400 |
-| Rechazar duplicado | POST | `{{base_url}}/api/viviendas/` | `{"code": "{{existing_code}}","description": "Vivienda de prueba","owner_ids": [{{owner_id}}]}` | 400 |
-| Rechazar propietarios repetidos | POST | `{{base_url}}/api/viviendas/` | `{"code": "PR-901","description": "Vivienda de prueba","owner_ids": [{{owner_id}},{{owner_id}}]}` | 400 |
-| Rechazar propietario inexistente | POST | `{{base_url}}/api/viviendas/` | `{"code": "PR-901","description": "Vivienda de prueba","owner_ids": [2147483647]}` | 400 |
+| Rechazar datos inválidos | POST | `{"site":{{site_id}},"kind":"APARTMENT",{base_url}}/api/viviendas/` | `{"site":{{site_id}},"kind":"APARTMENT","code": "PR-902","owner_ids": []}` | 400 |
+| Rechazar duplicado | POST | `{"site":{{site_id}},"kind":"APARTMENT",{base_url}}/api/viviendas/` | `{"site":{{site_id}},"kind":"APARTMENT","code": "{{existing_code}}","description": "Vivienda de prueba","owner_ids": [{{owner_id}}]}` | 400 |
+| Rechazar propietarios repetidos | POST | `{"site":{{site_id}},"kind":"APARTMENT",{base_url}}/api/viviendas/` | `{"site":{{site_id}},"kind":"APARTMENT","code": "PR-901","description": "Vivienda de prueba","owner_ids": [{{owner_id}},{{owner_id}}]}` | 400 |
+| Rechazar propietario inexistente | POST | `{"site":{{site_id}},"kind":"APARTMENT",{base_url}}/api/viviendas/` | `{"site":{{site_id}},"kind":"APARTMENT","code": "PR-901","description": "Vivienda de prueba","owner_ids": [2147483647]}` | 400 |
 | Proteger a una persona con viviendas | DELETE | `{{base_url}}/api/personas/{{owner_id}}/` | — | 400 |
 
 Las respuestas 204 deben tener cuerpo vacío. Comprueba que PUT y PATCH guarden el valor modificado y que la vivienda devuelva los datos de sus propietarios en `owners`. Al repetir el GET tras DELETE, el 404 confirma que el recurso dejó de existir.

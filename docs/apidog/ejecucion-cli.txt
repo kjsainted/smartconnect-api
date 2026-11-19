@@ -1,0 +1,116 @@
+﻿apidog
+
+SmartConnect · Entrega 1
+
+□ Entrega 1
+└ Personas · Listar
+  GET http://127.0.0.1:8000/api/personas/ [200 OK, 1005B, 34.00ms]
+  √  HTTP 200
+
+└ Personas · Crear
+  POST http://127.0.0.1:8000/api/personas/ [201 Created, 425B, 22.00ms]
+  √  HTTP 201
+
+└ Personas · Consultar
+  GET http://127.0.0.1:8000/api/personas/9/ [200 OK, 434B, 7.00ms]
+  √  HTTP 200
+
+└ Personas · Actualizar
+  PUT http://127.0.0.1:8000/api/personas/9/ [200 OK, 432B, 33.00ms]
+  √  HTTP 200
+  √  Campo guardado
+
+└ Personas · Modificar un campo
+  PATCH http://127.0.0.1:8000/api/personas/9/ [200 OK, 432B, 20.00ms]
+  √  HTTP 200
+  √  Campo guardado
+
+└ Personas · Eliminar
+  DELETE http://127.0.0.1:8000/api/personas/9/ [204 No Content, 310B, 21.00ms]
+  √  HTTP 204
+  √  Cuerpo vacío
+
+└ Personas · Comprobar eliminación
+  GET http://127.0.0.1:8000/api/personas/9/ [404 Not Found, 388B, 6.00ms]
+  √  HTTP 404
+
+└ Personas · Rechazar datos inválidos
+  POST http://127.0.0.1:8000/api/personas/ [400 Bad Request, 401B, 7.00ms]
+  √  HTTP 400
+
+└ Personas · Rechazar duplicado
+  POST http://127.0.0.1:8000/api/personas/ [400 Bad Request, 382B, 7.00ms]
+  √  HTTP 400
+
+└ Viviendas · Listar
+  GET http://127.0.0.1:8000/api/viviendas/ [200 OK, 890B, 9.00ms]
+  √  HTTP 200
+
+└ Viviendas · Crear
+  POST http://127.0.0.1:8000/api/viviendas/ [201 Created, 447B, 21.00ms]
+  √  HTTP 201
+  √  Propietario anidado
+
+└ Viviendas · Consultar
+  GET http://127.0.0.1:8000/api/viviendas/7/ [200 OK, 456B, 8.00ms]
+  √  HTTP 200
+  √  Propietario anidado
+
+└ Viviendas · Actualizar
+  PUT http://127.0.0.1:8000/api/viviendas/7/ [200 OK, 458B, 19.00ms]
+  √  HTTP 200
+  √  Campo guardado
+  √  Propietario anidado
+
+└ Viviendas · Modificar un campo
+  PATCH http://127.0.0.1:8000/api/viviendas/7/ [200 OK, 458B, 20.00ms]
+  √  HTTP 200
+  √  Campo guardado
+  √  Propietario anidado
+
+└ Viviendas · Eliminar
+  DELETE http://127.0.0.1:8000/api/viviendas/7/ [204 No Content, 310B, 18.00ms]
+  √  HTTP 204
+  √  Cuerpo vacío
+
+└ Viviendas · Comprobar eliminación
+  GET http://127.0.0.1:8000/api/viviendas/7/ [404 Not Found, 388B, 7.00ms]
+  √  HTTP 404
+
+└ Viviendas · Rechazar datos inválidos
+  POST http://127.0.0.1:8000/api/viviendas/ [400 Bad Request, 383B, 6.00ms]
+  √  HTTP 400
+
+└ Viviendas · Rechazar duplicado
+  POST http://127.0.0.1:8000/api/viviendas/ [400 Bad Request, 383B, 7.00ms]
+  √  HTTP 400
+
+└ Viviendas · Rechazar propietarios repetidos
+  POST http://127.0.0.1:8000/api/viviendas/ [400 Bad Request, 385B, 7.00ms]
+  √  HTTP 400
+
+└ Viviendas · Rechazar propietario inexistente
+  POST http://127.0.0.1:8000/api/viviendas/ [400 Bad Request, 383B, 6.00ms]
+  √  HTTP 400
+
+└ Viviendas · Proteger a una persona con viviendas
+  DELETE http://127.0.0.1:8000/api/personas/1/ [400 Bad Request, 414B, 7.00ms]
+  √  HTTP 400
+
+┌─────────────────────────┬────────────────────────┬─────────────────────┐
+│                         │               Executed │              Failed │
+├─────────────────────────┼────────────────────────┼─────────────────────┤
+│              Iterations │                      1 │                   0 │
+├─────────────────────────┼────────────────────────┼─────────────────────┤
+│           Http Requests │                     21 │                   0 │
+├─────────────────────────┼────────────────────────┼─────────────────────┤
+│              Assertions │                     31 │                   0 │
+├─────────────────────────┴────────────────────────┴─────────────────────┤
+│ Duration: 2.79s                                                        │
+├────────────────────────────────────────────────────────────────────────┤
+│ Total Response Size: 2.56KB (approx)                                   │
+├────────────────────────────────────────────────────────────────────────┤
+│ Average Request Time: 8.00ms [min: 6.00ms, max: 34.00ms, s.d.: 8.76ms] │
+└────────────────────────────────────────────────────────────────────────┘
+Export of JSON report started
+Export of JSON report successful

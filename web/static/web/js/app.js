@@ -80,9 +80,11 @@ async function request(url, method="GET", data) {
     res = await fetch(url,{method,headers,credentials:"same-origin",body:JSON.stringify(data)});
   } catch {
     $("connection").textContent = "Sin conexión";
+    $("connection").dataset.online = "false";
     throw new Error("No se pudo conectar con la API. Comprueba el servidor y vuelve a intentar.");
   }
   $("connection").textContent = "API conectada";
+  $("connection").dataset.online = "true";
   if (res.status === 204) return null;
   const payload = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -97,7 +99,8 @@ function nav() {
   menu.replaceChildren(button("Inicio", () => openModule("people")));
   for (const [key, info] of Object.entries(MODULES)) {
     const pending = info.state !== "activo";
-    const item = button(info.plural + (pending ? " · Próximamente" : ""), () => openModule(key));
+    const item = button(info.plural, () => openModule(key));
+    if (pending) item.append(element("span","Próximamente","pending"));
     item.disabled = pending;
     if (key === state.module) item.setAttribute("aria-current","page");
     menu.append(item);
@@ -126,6 +129,8 @@ function paint() {
     cards.append(card);
   }
   $("caption").textContent = active() ? (state.index+1) + " de " + state.records.length : "0 de 0";
+  $("previous").disabled = state.index === 0 || !active();
+  $("next").disabled = state.index >= state.records.length - 1;
   for (const id of ["edit","delete","copy"]) $(id).disabled = !active();
   if (active()) $("json").href = module.endpoint + active().id + "/?format=json";
   else $("json").removeAttribute("href");
@@ -165,7 +170,7 @@ function closePanel(restore=true) {
   if (state.saving) return;
   ++panelRevision;
   panel.hidden=true;
-  if (restore && returnFocus?.isConnected) returnFocus.focus();
+  if (restore) (returnFocus?.isConnected && returnFocus !== document.body ? returnFocus : $("create")).focus();
 }
 function startPanel(title) {
   if (panel.hidden) returnFocus=document.activeElement;
@@ -189,7 +194,11 @@ async function showDetail() {
     if (rev !== panelRevision) return;
     loading.remove();
     const list=element("dl");
-    for (const [label,value] of module.detail(record)) list.append(element("dt",label),element("dd",value || "Sin especificar"));
+    for (const [label,value] of module.detail(record)) {
+      const row=element("div",undefined,"detail-row");
+      row.append(element("dt",label),element("dd",value || "Sin especificar"));
+      list.append(row);
+    }
     panel.append(list,button("Editar",()=>showForm(true),"pill"));
   } catch (err) { if (rev === panelRevision) { loading.remove(); panelError(err); } }
 }
@@ -258,6 +267,7 @@ async function showForm(editing) {
     for (const field of module.fields) {
       data[field.name]=field.type==="checkboxes" ? values.getAll(field.name).map(Number) : values.get(field.name);
       errors[field.name].textContent="";
+      for (const control of form.querySelectorAll('[name="'+CSS.escape(field.name)+'"]')) control.removeAttribute("aria-invalid");
     }
     general.textContent=""; state.saving=true; submit.disabled=true;
     try {
@@ -267,7 +277,10 @@ async function showForm(editing) {
       if (active()?.id===result.id) await showDetail();
     } catch (err) {
       if (err.fields && Object.keys(err.fields).length) {
-        for (const [name,msg] of Object.entries(err.fields)) (errors[name] || general).textContent=errorText(msg);
+        for (const [name,msg] of Object.entries(err.fields)) {
+          (errors[name] || general).textContent=errorText(msg);
+          for (const control of form.querySelectorAll('[name="'+CSS.escape(name)+'"]')) control.setAttribute("aria-invalid","true");
+        }
         const first=Object.keys(err.fields)[0];
         form.querySelector('[name="'+CSS.escape(first)+'"]')?.focus();
       } else general.textContent=err.message;
@@ -294,6 +307,23 @@ function confirmDelete() {
   },"primary");
   actions.append(button("Cancelar",()=>closePanel()),submit); panel.append(actions,error);
 }
+function setTheme(theme) {
+  document.documentElement.dataset.tema = theme;
+  const label = theme === "claro" ? "Activar tema oscuro" : "Activar tema claro";
+  $("theme").setAttribute("aria-label", label);
+  $("theme").title = label;
+}
+try {
+  const saved = localStorage.getItem("smartconnect.tema");
+  if (saved === "claro" || saved === "oscuro") setTheme(saved);
+} catch { /* El tema sigue disponible cuando el navegador bloquea el almacenamiento. */ }
+$("theme").onclick = () => {
+  const theme = document.documentElement.dataset.tema === "claro" ? "oscuro" : "claro";
+  setTheme(theme);
+  try { localStorage.setItem("smartconnect.tema",theme); } catch { /* Preferencia en memoria. */ }
+};
+$("previous").onclick = () => select(state.index - 1);
+$("next").onclick = () => select(state.index + 1);
 $("create").onclick=()=>showForm(false);
 $("edit").onclick=()=>showForm(true);
 $("delete").onclick=confirmDelete;

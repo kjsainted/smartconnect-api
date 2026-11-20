@@ -4,6 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2a2023">
   <title>SmartConnect · Acceso a viviendas</title>
   <link rel="icon" href="{% static 'web/img/logo.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'web/css/tokens.css' %}">
@@ -11,6 +12,7 @@
   <script type="module" src="{% static 'web/js/app.js' %}"></script>
 </head>
 <body>
+  <a class="skip-link" href="#title">Saltar al módulo actual</a>
   <main class="stage" id="stage">
     <div class="maquette" aria-hidden="true">
       <img src="{% static 'web/img/maqueta.webp' %}" alt="" width="600" height="600">
@@ -20,14 +22,14 @@
     <div class="meta"><span>Entrega 1</span><span>TI3041 · Unidad 3</span><span id="connection" role="status">Conectando…</span></div>
     <header class="hero">
       <span id="module-label" class="tag">MÓDULO · PERSONAS</span>
-      <h1 id="title">Personas</h1>
+      <h1 id="title" tabindex="-1">Personas</h1>
       <button id="create" class="pill">Nueva persona</button>
     </header>
     <section id="cards" aria-label="Registros"></section>
     <div id="caption" aria-live="polite">Cargando…</div>
     <div class="carousel-tools" role="group" aria-label="Recorrer registros">
-      <button id="previous" aria-label="Registro anterior" title="Registro anterior (←)">←</button>
-      <button id="next" aria-label="Registro siguiente" title="Registro siguiente (→)">→</button>
+      <button id="previous" aria-label="Registro anterior" title="Registro anterior (←)">‹</button>
+      <button id="next" aria-label="Registro siguiente" title="Registro siguiente (→)">›</button>
     </div>
     <section id="panel" role="region" aria-labelledby="panel-title" hidden></section>
     <div id="actions" aria-label="Acciones del registro">

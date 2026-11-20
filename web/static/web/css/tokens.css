@@ -1,27 +1,28 @@
 :root {
   --plum: #2A2023; --mauve: #6C545A; --dust: #B5A0A4; --blush: #E1D4D6; --milk: #F7F2F3;
   --color-fondo: var(--plum); --color-tarjeta: var(--mauve); --color-activa: var(--milk);
-  --color-apoyo: var(--dust); --color-texto: var(--milk); --color-panel: var(--mauve);
+  --color-apoyo: #c5b2b9; --color-texto: var(--milk); --color-panel: #36282e;
   --small-card: var(--blush); --card-ink: var(--plum); --panel-ink: var(--milk);
   --fuente: "Inter", system-ui, sans-serif; --fuente-codigo: ui-monospace, Consolas, monospace;
-  --velo-fondo: .83; --background-image: url("../img/fondo-ascii.jpg"); --brand: url("../img/logo.svg");
-  --stage-w: 1710px; --stage-h: 982px;
-  --nav-x: 29px; --nav-y: 32px; --nav-w: 60px; --nav-h: 80px; --nav-step: 15px;
-  --motto-x: 782px; --motto-y: 32px; --motto-w: 144px; --motto-h: 19px;
-  --meta-x: 1615px; --meta-y: 32px; --meta-w: 69px; --meta-h: 35px;
-  --hero-x: 44px; --hero-center: 489px; --hero-w: 533px; --hero-min-h: 128px; --hero-gap: 25px;
-  --tag-w: 139px; --tag-h: 15px; --button-w: 106px; --button-h: 32px;
-  --cards-x: 1175px; --cards-y: 415px; --cards-w: 490px; --cards-h: 131px;
-  --small-w: 80px; --small-h: 97px; --large-w: 132px;
-  --slot-1: 0px; --slot-2: 90px; --slot-3: 180px; --slot-4: 269px; --slot-5: 410px;
-  --caption-x: var(--cards-x); --caption-y: 562px; --caption-w: 94px; --caption-h: 5px;
-  --links-x: 24px; --links-y: 866px; --links-w: 139px; --links-h: 89px; --links-step: 21px;
-  --panel-x: 620px; --panel-y: 160px; --panel-w: 510px; --panel-h: 640px;
-  --logo-size: 56px; --logo-right: 26px; --logo-bottom: 26px;
-  --line-radius: 4.5px; --pill-radius: 16px;
-  --panel-rule: color-mix(in srgb, var(--blush) 42%, transparent);
+  --velo-fondo: .87; --background-image: url("../img/fondo-ascii.jpg"); --brand: url("../img/logo.svg");
+  --stage-w: 100%; --stage-h: max(800px, 100svh);
+  --nav-x: 2.5%; --nav-y: 35px; --nav-w: 220px; --nav-h: auto; --nav-step: 28px;
+  --motto-x: 50%; --motto-y: 36px; --motto-w: 200px; --motto-h: auto;
+  --meta-x: auto; --meta-y: 38px; --meta-w: 210px; --meta-h: auto;
+  --hero-x: 3.5%; --hero-center: 49%; --hero-w: 31%; --hero-min-h: 128px; --hero-gap: 27px;
+  --tag-w: auto; --tag-h: auto; --button-w: 152px; --button-h: 44px;
+  --cards-x: 68.5%; --cards-y: 41.5%; --cards-w: 29%; --cards-h: 166px;
+  --caption-x: var(--cards-x); --caption-y: calc(var(--cards-y) + var(--cards-h) + 22px); --caption-w: auto; --caption-h: auto;
+  --links-x: 2.5%; --links-y: auto; --links-w: auto; --links-h: auto; --links-step: 28px;
+  --panel-x: 36%; --panel-y: 19%; --panel-w: 31%; --panel-h: 66%;
+  --logo-size: 52px; --logo-right: 2.5%; --logo-bottom: 35px;
+  --line-radius: 8px; --pill-radius: 24px;
+  --panel-rule: color-mix(in srgb, var(--blush) 22%, transparent);
 }
 :root[data-tema="claro"] {
+  color-scheme: light;
   --color-fondo: var(--milk); --color-texto: var(--plum); --color-apoyo: var(--mauve);
   --color-activa: var(--plum); --active-ink: var(--milk);
+  --color-panel: #fffafb; --panel-ink: var(--plum);
+  --panel-rule: #ded0d6;
 }

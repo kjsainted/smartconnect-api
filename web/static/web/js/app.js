@@ -57,13 +57,11 @@ function button(label, action, className) {
   el.addEventListener("click", action);
   return el;
 }
-function scaleStage() {
-  stage.style.setProperty("--scale", Math.min(innerWidth/stage.offsetWidth, innerHeight/stage.offsetHeight));
-}
 function fitTitle() {
   const title = $("title");
+  if (matchMedia("(max-width:700px)").matches) { title.style.removeProperty("font-size"); return; }
   const width = title.parentElement.clientWidth;
-  let low = 14, high = 240;
+  let low = 48, high = 138;
   while (high - low > 0.5) {
     const size = (low + high)/2;
     title.style.fontSize = size + "px";
@@ -112,11 +110,13 @@ function nav() {
 function paint() {
   const module = config();
   const cards = $("cards");
+  cards.setAttribute("aria-busy",String(state.phase === "loading"));
   cards.replaceChildren();
   for (let offset=-3; offset<=1; offset++) {
     const index = state.index + offset, record = state.records[index], selected = offset === 0;
     const card = button("", () => selected ? showDetail() : select(index), "card" + (selected ? " active" : ""));
     if (record) {
+      if (selected) card.setAttribute("aria-current","true");
       card.setAttribute("aria-label",(selected ? "Ver detalle de " : "Seleccionar ") + module.title(record));
       card.append(element("span","ID " + record.id,"card-id"),element("strong",selected ? module.title(record) : module.short(record)));
       if (selected) for (const line of module.summary(record).filter(Boolean)) card.append(element("small",line));
@@ -269,7 +269,7 @@ async function showForm(editing) {
       errors[field.name].textContent="";
       for (const control of form.querySelectorAll('[name="'+CSS.escape(field.name)+'"]')) control.removeAttribute("aria-invalid");
     }
-    general.textContent=""; state.saving=true; submit.disabled=true;
+    general.textContent=""; state.saving=true; submit.disabled=true; submit.textContent="Guardando…";
     try {
       const result=await request(module.endpoint+(editing ? record.id+"/" : ""),editing ? "PUT" : "POST",data);
       state.saving=false;
@@ -284,7 +284,7 @@ async function showForm(editing) {
         const first=Object.keys(err.fields)[0];
         form.querySelector('[name="'+CSS.escape(first)+'"]')?.focus();
       } else general.textContent=err.message;
-    } finally { state.saving=false; submit.disabled=false; }
+    } finally { state.saving=false; submit.disabled=false; submit.textContent="Guardar"; }
   });
   form.querySelector("input")?.focus();
 }
@@ -343,8 +343,7 @@ document.addEventListener("keydown",event=>{
   const action=actions[event.key.length===1 ? event.key.toLowerCase() : event.key];
   if (action) {event.preventDefault();action();}
 });
-window.addEventListener("resize",scaleStage);
-scaleStage();
+window.addEventListener("resize",fitTitle);
 stage.classList.add("enter");
 setTimeout(()=>stage.classList.remove("enter"),1180);
 openModule("people");

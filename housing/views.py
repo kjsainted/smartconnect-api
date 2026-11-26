@@ -1,34 +1,120 @@
 from django.db import transaction
-from django.db.models import Prefetch
-from rest_framework.generics import ListAPIView
-from rest_framework.viewsets import ModelViewSet
+from django.db.models import Prefetch, Q
+from django.utils import timezone
+from rest_framework import status
+from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.response import Response
 
-from .models import Dwelling, DwellingMembership, Site
-from .serializers import DwellingSerializer, SiteSerializer
+from config.viewsets import ScopedViewSet
+from .models import AccessPoint, Dwelling, DwellingMembership, Site
+from .serializers import (
+    AccessPointSerializer, AssignmentSerializer, DwellingSerializer, MembershipSerializer, SiteSerializer,
+)
 
 
-class SiteListView(ListAPIView):
-    """Catálogo de apoyo para seleccionar el terreno al crear o editar viviendas."""
+def managed_homes(user):
+    return Dwelling.objects.filter(
+        Q(site__administrator__user=user) |
+        Q(memberships__person__user=user, memberships__role=DwellingMembership.Role.ADMIN_OWNER)
+    )
+
+
+class SiteViewSet(ScopedViewSet):
     queryset = Site.objects.order_by("id")
     serializer_class = SiteSerializer
 
+    def scoped(self, queryset, *, write):
+        user = self.request.user
+        allowed = Q(administrator__user=user)
+        if not write:
+            allowed |= Q(dwellings__memberships__person__user=user)
+        return queryset.filter(allowed)
 
-class DwellingViewSet(ModelViewSet):
+    def perform_create(self, serializer):
+        if not self.request.user.is_staff:
+            raise PermissionDenied("Solo el personal de gestión puede dar de alta terrenos.")
+        serializer.save()
+
+    def perform_update(self, serializer):
+        administrator = serializer.validated_data.get("administrator", serializer.instance.administrator)
+        if administrator.pk != serializer.instance.administrator_id and not self.request.user.is_staff:
+            raise PermissionDenied("Solo el personal de gestión puede transferir la administración.")
+        serializer.save()
+
+
+class DwellingViewSet(ScopedViewSet):
     queryset = Dwelling.objects.order_by("id").select_related("site").prefetch_related(
         Prefetch("memberships", queryset=DwellingMembership.objects.select_related("person").order_by("id"))
     )
     serializer_class = DwellingSerializer
 
-    # La validación y la escritura de todos los vínculos forman una sola transacción.
-    @transaction.atomic
-    def create(self, request, *args, **kwargs):
-        return super().create(request, *args, **kwargs)
+    def scoped(self, queryset, *, write):
+        user = self.request.user
+        if write:
+            return queryset.filter(pk__in=managed_homes(user))
+        return queryset.filter(Q(site__administrator__user=user) | Q(memberships__person__user=user))
 
-    @transaction.atomic
-    def update(self, request, *args, **kwargs):
-        return super().update(request, *args, **kwargs)
+    def require_site_admin(self, site):
+        user = self.request.user
+        if not user.is_staff and site.administrator.user_id != user.pk:
+            raise PermissionDenied("Se requiere administrar el terreno.")
 
-    @transaction.atomic
-    def destroy(self, request, *args, **kwargs):
-        return super().destroy(request, *args, **kwargs)
+    def perform_create(self, serializer):
+        self.require_site_admin(serializer.validated_data["site"])
+        serializer.save()
 
+    def perform_update(self, serializer):
+        home = serializer.instance
+        site = serializer.validated_data.get("site", home.site)
+        if site.pk != home.site_id:
+            self.require_site_admin(home.site)
+            self.require_site_admin(site)
+            if home.access_points.exists():
+                raise ValidationError({"site": "Reubica primero los puntos de acceso particulares."})
+        serializer.save()
+
+    @action(detail=True, methods=["post"], url_path="asignaciones")
+    @transaction.atomic
+    def assign(self, request, pk=None):
+        home = self.get_object()
+        if not managed_homes(request.user).filter(pk=home.pk).exists():
+            raise PermissionDenied("Debes administrar este terreno o ser propietario administrador de la vivienda.")
+        form = AssignmentSerializer(data=request.data)
+        form.is_valid(raise_exception=True)
+        data = form.validated_data
+        link, created = DwellingMembership.objects.get_or_create(
+            dwelling=home, person=data["person"],
+            defaults={"role": data["role"], "since": data.get("since", timezone.localdate()),
+                      "assigned_by": request.user.person},
+        )
+        if not created:
+            raise ValidationError({"person": "La persona ya tiene una participación en esta vivienda."})
+        return Response(MembershipSerializer(link).data, status=status.HTTP_201_CREATED)
+
+
+class AccessPointViewSet(ScopedViewSet):
+    queryset = AccessPoint.objects.select_related("site", "dwelling").order_by("id")
+    serializer_class = AccessPointSerializer
+
+    def scoped(self, queryset, *, write):
+        user = self.request.user
+        allowed = Q(site__administrator__user=user)
+        if not write:
+            allowed |= Q(dwelling__memberships__person__user=user) | Q(
+                dwelling__isnull=True, site__dwellings__memberships__person__user=user
+            )
+        return queryset.filter(allowed)
+
+    def require_destination(self, site):
+        user = self.request.user
+        if not user.is_staff and site.administrator.user_id != user.pk:
+            raise PermissionDenied("Debes administrar el terreno del punto de acceso.")
+
+    def perform_create(self, serializer):
+        self.require_destination(serializer.validated_data["site"])
+        serializer.save()
+
+    def perform_update(self, serializer):
+        self.require_destination(serializer.validated_data.get("site", serializer.instance.site))
+        serializer.save()

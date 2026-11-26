@@ -2,7 +2,7 @@ from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
 
 from people.models import Person
-from .models import Dwelling, DwellingMembership, OWNER_ROLES, Site
+from .models import AccessPoint, Dwelling, DwellingMembership, OWNER_ROLES, Site
 
 
 class OwnerSerializer(serializers.ModelSerializer):
@@ -15,6 +15,25 @@ class SiteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Site
         fields = ("id", "name", "administrator")
+
+
+class AccessPointSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AccessPoint
+        fields = ("id", "site", "dwelling", "name", "kind")
+
+    def validate(self, attrs):
+        dwelling = attrs.get("dwelling", getattr(self.instance, "dwelling", None))
+        site = attrs.get("site", getattr(self.instance, "site", None))
+        if dwelling and dwelling.site_id != site.pk:
+            raise serializers.ValidationError({"dwelling": "La vivienda debe pertenecer al terreno del punto."})
+        return attrs
+
+
+class AssignmentSerializer(serializers.Serializer):
+    person = serializers.PrimaryKeyRelatedField(queryset=Person.objects.all())
+    role = serializers.ChoiceField(choices=DwellingMembership.Role.choices)
+    since = serializers.DateField(required=False)
 
 
 class MembershipSerializer(serializers.ModelSerializer):

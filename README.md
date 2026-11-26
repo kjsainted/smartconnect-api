@@ -1,105 +1,61 @@
-# SmartConnect · Entrega 1
+# SmartConnect · Segundo avance
 
-API REST de control de acceso a terrenos y viviendas. Primera entrega de Programación Back End, Unidad 3, INACAP. Caso formalizado por el docente Javier Ahumada. Integrante identificado en GitHub como **kj (@zoroikami)**.
+API Django REST para gestionar personas, terrenos, viviendas y puntos de acceso. La operación de negocio permite asignar una persona a una vivienda. La API identifica al solicitante con JWT y comprueba su autoridad sobre la vivienda elegida.
 
-## Ejecutar desde cero en PowerShell
+## Ejecutar en Windows con Python 3.12
 
-Abre PowerShell en la carpeta que contiene `manage.py`. Para obtener la versión completa desde GitHub, usa `git clone --branch docs/entrega-1 https://github.com/zoroikami/smartconnect-api.git` y entra en `smartconnect-api`. También puedes extraer el ZIP de la entrega. Requiere Python 3.12 (versión usada en las pruebas). La instalación inicial descarga Django y DRF. Una vez instalados, la aplicación se ejecuta sin internet.
+Extrae el ZIP y abre PowerShell en la carpeta que contiene `manage.py`. Estos comandos preparan SQLite y crean dos cuentas ficticias para la revisión local. Elige una contraseña de laboratorio al ejecutar `Read-Host`.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe manage.py migrate
-.\.venv\Scripts\python.exe manage.py seed_demo
-.\.venv\Scripts\python.exe manage.py runserver
+.\.venv\Scripts\python -m pip install -r requirements.txt
+if (!(Test-Path .django-secret)) { .\.venv\Scripts\python -c "from pathlib import Path; import secrets; Path('.django-secret').write_text(secrets.token_urlsafe(64), encoding='ascii')" }
+.\.venv\Scripts\python manage.py migrate
+$env:SMARTCONNECT_DEMO_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'Contraseña local de las dos cuentas demo' -AsSecureString)).Password
+.\.venv\Scripts\python manage.py seed_demo --cuentas
+Remove-Item Env:\SMARTCONNECT_DEMO_PASSWORD
+.\.venv\Scripts\python manage.py runserver
 ```
 
-Abre [SmartConnect](http://127.0.0.1:8000/). Para detener el servidor en la terminal, usa Ctrl+C. Para volver a iniciarlo, basta la última línea. Para ejecutar la verificación automática, usa `.\.venv\Scripts\python.exe manage.py test`.
+Abre [la interfaz local](http://127.0.0.1:8000/). Las siguientes ejecuciones solo requieren la última línea. El proyecto también admite una clave configurada mediante `DJANGO_SECRET_KEY`. Al actualizar una instalación del avance 1, conserva `db.sqlite3`, genera la clave local y aplica `migrate` sobre la base existente. Las personas anteriores quedan disponibles para vincularlas a una cuenta.
 
-## Demostración de tres minutos
+## Cuentas y alcance
 
-1. Abre Personas. La cuarta tarjeta es el registro activo. Haz clic en una tarjeta lateral para seleccionarla o en la activa para ver el detalle. Crea una persona ficticia y copia su ID.
-2. Abre Viviendas y selecciona **A-101**. Parque Norte contiene esta casa. Lía y Bruno son propietarios. En el detalle de participación se ve a Teo como arrendatario y a Lía como quien lo incorporó.
-3. Selecciona **B-201** en Patio Sur. La misma Lía ahora figura como arrendataria. El listado de terrenos muestra que Bruno es responsable de ambos.
-4. Crea una vivienda de prueba, elige terreno, tipo y uno o más propietarios. Edita su descripción y verifica el cambio desde «Ver JSON en la API». Intenta eliminar a la persona vinculada. El 400 conserva el vínculo. Elimina la vivienda de prueba y luego la persona.
-5. Ejecuta las carpetas Personas y Viviendas de la [colección de Apidog](docs/apidog/smartconnect.postman_collection.json). La [guía de peticiones](docs/apidog/peticiones.md) incluye cuerpos y códigos. El [registro real de Apidog CLI](docs/apidog/ejecucion-cli.txt) documenta 21 peticiones y 31 comprobaciones.
-
-## Interfaz y API
-
-| Recurso | Ruta | Uso |
+| Cuenta | Función en la muestra | Qué permite demostrar |
 |---|---|---|
-| Interfaz | `/` | CRUD de Personas y Viviendas en el Flow 3 |
-| Personas | `/api/personas/` y `/api/personas/{id}/` | GET, POST en colección. GET, PUT, PATCH y DELETE en detalle |
-| Viviendas | `/api/viviendas/` y `/api/viviendas/{id}/` | Igual que Personas. Escribe site, kind y owner_ids. Lee owners y memberships |
-| Terrenos | `/api/terrenos/` | Selección de terreno y consulta del administrador |
-| Administración de Django | `/admin/` | Administración estándar de Django. Cuenta local opcional mediante createsuperuser |
+| `lia.demo` | Lía Solís, propietaria administradora en A-101, propietaria en A-102 y arrendataria en B-201 | Ve las tres viviendas. Puede asignar en A-101. La misma operación en B-201 devuelve 403. |
+| `bruno.demo` | Bruno Prado, responsable de ambos terrenos y personal de gestión (`is_staff`) | Demuestra los cuatro CRUD. Su responsabilidad sobre ambos terrenos también le permite asignar en sus viviendas. |
 
-El formulario utiliza POST para crear y PUT para editar. Apidog también permite probar una modificación parcial con PATCH. Se conserva la autenticación propia del administrador de Django. Los CRUD de la entrega están abiertos en el servidor de desarrollo local.
+La cuenta de personal gestiona los cuatro maestros. Cada otra cuenta puede leer y editar su propia ficha personal. El responsable de un terreno puede editarlo y gestionar sus viviendas y puntos. Transferir la administración o crear terrenos requiere personal de gestión. Un participante ve sus viviendas, sus terrenos, los puntos comunes de esos terrenos y los particulares de sus viviendas. Un propietario administrador puede modificar su vivienda. Cambiarla de terreno requiere autoridad en el origen y en el destino. Un punto particular y su vivienda deben pertenecer al mismo terreno.
 
-**Teclado.** ← y → seleccionan un registro. Enter abre el detalle, N crea, E edita, Supr pide confirmación y Esc cierra el panel. Dentro del formulario, Tab recorre los controles. El enfoque inicial del teclado también permite activar los botones con Enter.
+Para probar con otras cuentas, crea un superusuario con `manage.py createsuperuser`. En [Django Admin](http://127.0.0.1:8000/admin/), crea el usuario y selecciónalo en el campo **User** de su persona. La operación de asignación exige autoridad territorial incluso a usuarios con `is_staff`. La interfaz utiliza sesión Django y CSRF. Apidog utiliza `Authorization: Bearer <access>`.
 
-**Adaptación del Flow 3.** `web/static/web/css/tokens.css` define el lienzo, posiciones, medidas y paleta. `data-tema="claro"` en la plantilla selecciona el segundo tema. El escenario conserva la proporción al escalar. Las etiquetas largas de navegación y meta se extienden fuera del ancho del marcador del wireframe para ser legibles a 14 px, manteniendo sus anclajes. Se usa Inter si está instalada y la fuente del sistema en los demás equipos. El logo y el fondo originales fueron suministrados por el estudiante. Su licencia está por verificar antes de publicarlos.
+## Rutas de la API
 
-**Cambios de módulo.** El objeto `MODULES` de `web/static/web/js/app.js` declara campos, selectores, detalle, tarjetas, rutas y estado de navegación. Credenciales y Puntos de acceso aparecen como «Próximamente».
+| Recurso o acción | Ruta | Métodos |
+|---|---|---|
+| Personas | `/api/personas/` | GET, POST |
+| Terrenos | `/api/terrenos/` | GET, POST |
+| Viviendas | `/api/viviendas/` | GET, POST |
+| Puntos de acceso | `/api/puntos-acceso/` | GET, POST |
+| Detalle de cada maestro | Ruta de colección seguida de `{id}/` | GET, PUT, PATCH, DELETE |
+| Login | `/api/token/` | POST con `username` y `password`. Devuelve `access` y `refresh`. |
+| Renovación | `/api/token/refresh/` | POST con `refresh`. Devuelve un nuevo `access`. |
+| Asignación | `/api/viviendas/{id}/asignaciones/` | POST con `person`, `role` y `since` opcional en formato AAAA-MM-DD. |
 
-## Modelo y evaluación
+Roles admitidos: `ADMIN_OWNER`, `OWNER`, `TENANT` y `COHABITANT`. El servidor guarda al solicitante en `assigned_by`. La respuesta de éxito es 201. Una segunda participación para la misma persona y vivienda devuelve 400. Puedes revisar los vínculos persistidos en `memberships` del detalle de la vivienda. Una persona vinculada, un terreno ocupado y una vivienda con un punto particular responden 400 al intentar eliminarlos. Al eliminar una vivienda sin puntos particulares se eliminan sus participaciones, como en el avance 1.
 
-- [Modelo ER v1 y supuestos](docs/er-v1.md) · [Diagrama en PNG](docs/er-v1.png).
-- [Ficha de entrega y evidencia](docs/entrega-1.md). Las explicaciones personales quedan para el integrante.
-- El modelo distingue administración de terreno, participación en vivienda, trabajo y autorización por punto. Historial, RFID, proximidad, permisos y confirmación del dispositivo quedan en el diseño de las siguientes entregas.
+## Demostración con Apidog
 
-<details>
-<summary>Archivos del repositorio</summary>
+1. Importa [la colección del segundo avance](docs/apidog/avance-2.postman_collection.json) en formato Postman v2.1. Selecciona un entorno local. Define `base_url` como `http://127.0.0.1:8000` y `clave_demo` como el valor local que elegiste al cargar la muestra.
+2. Ejecuta las cuatro carpetas en orden, o añade las peticiones en ese orden a un escenario. La primera comprueba el 401 inicial, captura ambos tokens y usa el acceso renovado. Los scripts guardan automáticamente los identificadores de la ejecución.
+3. La segunda carpeta lista, crea, edita y vuelve a leer cada maestro. La tercera registra una participación válida y compara el detalle persistido antes y después de dos rechazos. La cuarta demuestra bajas protegidas y elimina los datos temporales en orden de dependencia.
+4. Revisa [el registro de las 42 solicitudes](docs/apidog/ejecucion-avance-2.txt). Se ejecutó con Newman contra Django y SQLite locales. Para correr las otras pruebas usa `.\.venv\Scripts\python manage.py test`.
 
-```text
-.gitattributes
-.gitignore
-README.md
-config/__init__.py
-config/asgi.py
-config/exceptions.py
-config/settings.py
-config/urls.py
-config/wsgi.py
-docs/apidog/ejecucion-cli.txt
-docs/apidog/peticiones.md
-docs/apidog/smartconnect.postman_collection.json
-docs/entrega-1.md
-docs/er-v1.md
-docs/er-v1.png
-docs/interfaz/frame-2.png
-docs/interfaz/frame-3.png
-docs/interfaz/vivienda-detalle.png
-housing/__init__.py
-housing/migrations/0001_initial.py
-housing/migrations/0002_territorial_context.py
-housing/migrations/__init__.py
-housing/models.py
-housing/serializers.py
-housing/tests.py
-housing/views.py
-manage.py
-people/__init__.py
-people/management/__init__.py
-people/management/commands/__init__.py
-people/management/commands/seed_demo.py
-people/migrations/0001_initial.py
-people/migrations/__init__.py
-people/models.py
-people/serializers.py
-people/views.py
-requirements.txt
-web/__init__.py
-web/static/web/css/layout.css
-web/static/web/css/tokens.css
-web/static/web/img/fondo-ascii.jpg
-web/static/web/img/logo.png
-web/static/web/img/logo.svg
-web/static/web/js/app.js
-web/templates/web/index.html
-web/urls.py
-web/views.py
-```
+## Modelo y entrega
 
-</details>
+- [Diagrama ER del segundo avance](docs/er-v2.md), con las relaciones implementadas y sus restricciones.
+- [Ficha histórica del primer avance](docs/entrega-1.md), con el modelo inicial y la interfaz original.
+- [Repositorio del equipo](https://github.com/zoroikami/smartconnect-api). El ZIP de partida identifica el commit `6c0a85dd10c3a8e15d9ab976fcb6c88571d97dab`. Para la defensa, registra el hash que devuelva `git rev-parse HEAD` en la rama publicada y comparte su URL.
 
+**Observación para el próximo avance.** La asignación implementada incorpora una nueva participación. Si el equipo incorpora cambios de rol o revocaciones, conviene conservar quién autorizó cada cambio y cuándo.

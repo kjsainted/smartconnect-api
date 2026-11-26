@@ -34,7 +34,23 @@ const MODULES = {
         (m.assigned_by ? " · Asignó la persona con ID " + m.assigned_by : "") + (m.since ? " · Desde " + m.since : "")).join("\n")]]
   },
   credentials: {plural:"Credenciales",state:"proximamente"},
-  accessPoints: {plural:"Puntos de acceso",state:"proximamente"}
+  sites: {
+    endpoint:"/api/terrenos/", singular:"terreno", plural:"Terrenos", state:"activo",
+    fields:[{name:"name",label:"Nombre",type:"text",required:true,max:100},
+      {name:"administrator",label:"ID de la persona responsable",type:"number",required:true}],
+    title:s=>s.name, short:s=>s.name, summary:s=>["Responsable · ID "+s.administrator],
+    detail:s=>[["ID",s.id],["Nombre",s.name],["ID de responsable",s.administrator]]
+  },
+  accessPoints: {
+    endpoint:"/api/puntos-acceso/", singular:"punto de acceso", plural:"Puntos de acceso", state:"activo",
+    fields:[{name:"name",label:"Nombre",type:"text",required:true,max:100},
+      {name:"site",label:"Terreno",type:"select",required:true,optionsUrl:"/api/terrenos/"},
+      {name:"dwelling",label:"ID de vivienda (vacío para acceso común)",type:"number"},
+      {name:"kind",label:"Tipo",type:"select",required:true,options:[{id:"GATE",name:"Portón"},{id:"DOOR",name:"Puerta"}]}],
+    title:p=>p.name, short:p=>p.name, summary:p=>[p.dwelling ? "Vivienda · ID "+p.dwelling : "Acceso común"],
+    detail:p=>[["ID",p.id],["Nombre",p.name],["Tipo",p.kind==="GATE" ? "Portón" : "Puerta"],
+      ["ID de terreno",p.site],["Vivienda",p.dwelling || "Acceso común"]]
+  }
 };
 const $ = id => document.getElementById(id);
 const stage = $("stage");
@@ -150,7 +166,7 @@ async function openModule(key, wantedId=null, fallbackIndex=3) {
   nav();
   $("title").textContent=config().plural;
   $("module-label").textContent="MÓDULO · " + config().plural.toLocaleUpperCase("es");
-  $("create").textContent="Nueva " + config().singular;
+  $("create").textContent="Crear " + config().singular;
   fitTitle(); paint();
   try {
     const records = await request(config().endpoint);
@@ -209,7 +225,7 @@ function errorText(value) {
 async function showForm(editing) {
   if (state.saving || state.phase !== "ready" || (editing && !active())) return;
   const module=config(), record=editing ? active() : {};
-  const rev=startPanel((editing ? "Editar " : "Nueva ") + module.singular);
+  const rev=startPanel((editing ? "Editar " : "Crear ") + module.singular);
   const loading=element("p","Cargando…"); panel.append(loading);
   const form=element("form"); form.noValidate=true;
   const errors={};
@@ -221,7 +237,10 @@ async function showForm(editing) {
         const box=element("fieldset"); box.append(element("legend",field.label));
         const choices=await request(MODULES[field.source].endpoint);
         if (rev !== panelRevision) return;
-        const selected=new Set((record[field.read] || []).map(p=>p.id));
+        const current = record[field.read] || [];
+        const available = new Set(choices.map(p=>p.id));
+        choices.push(...current.filter(p=>!available.has(p.id)));
+        const selected=new Set(current.map(p=>p.id));
         if (!choices.length) box.append(element("p","Crea primero una persona para poder seleccionarla."));
         for (const item of choices) {
           const label=element("label"), input=element("input");
@@ -246,7 +265,8 @@ async function showForm(editing) {
       } else {
         const label=element("label",field.label); label.htmlFor=fieldId;
         const input=element("input");
-        Object.assign(input,{type:field.type,id:fieldId,name:field.name,value:record[field.name] || "",required:field.required,maxLength:field.max});
+        Object.assign(input,{type:field.type,id:fieldId,name:field.name,value:record[field.name] || "",required:!!field.required});
+        if (field.max) input.maxLength=field.max;
         input.setAttribute("aria-describedby",fieldId+"-error");
         group.append(label,input);
       }
@@ -266,6 +286,7 @@ async function showForm(editing) {
     const values=new FormData(form), data={};
     for (const field of module.fields) {
       data[field.name]=field.type==="checkboxes" ? values.getAll(field.name).map(Number) : values.get(field.name);
+      if (field.type==="number" && !data[field.name]) data[field.name]=null;
       errors[field.name].textContent="";
       for (const control of form.querySelectorAll('[name="'+CSS.escape(field.name)+'"]')) control.removeAttribute("aria-invalid");
     }

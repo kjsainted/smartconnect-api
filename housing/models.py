@@ -31,6 +31,24 @@ class Dwelling(models.Model):
         return self.code
 
 
+class AccessPoint(models.Model):
+    class Kind(models.TextChoices):
+        GATE = "GATE", "Portón"
+        DOOR = "DOOR", "Puerta"
+
+    site = models.ForeignKey(Site, on_delete=models.PROTECT, related_name="access_points")
+    dwelling = models.ForeignKey(Dwelling, on_delete=models.PROTECT, related_name="access_points",
+                                 null=True, blank=True)
+    name = models.CharField("nombre", max_length=100)
+    kind = models.CharField("tipo", max_length=8, choices=Kind.choices)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("site", "name"), name="unique_access_name_per_site")]
+
+    def __str__(self):
+        return self.name
+
+
 class DwellingMembership(models.Model):
     class Role(models.TextChoices):
         ADMIN_OWNER = "ADMIN_OWNER", "Propietario administrador"

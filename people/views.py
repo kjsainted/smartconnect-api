@@ -1,31 +1,23 @@
-from django.db import transaction
-from django.db.models.deletion import ProtectedError
-from rest_framework.exceptions import ValidationError
-from rest_framework.viewsets import ModelViewSet
+from rest_framework.exceptions import PermissionDenied
 
+from config.viewsets import ScopedViewSet
 from .models import Person
 from .serializers import PersonSerializer
 
 
-class PersonViewSet(ModelViewSet):
+class PersonViewSet(ScopedViewSet):
     queryset = Person.objects.order_by("id")
     serializer_class = PersonSerializer
 
-    @transaction.atomic
-    def create(self, request, *args, **kwargs):
-        return super().create(request, *args, **kwargs)
+    def scoped(self, queryset, *, write):
+        return queryset.filter(user=self.request.user)
 
-    @transaction.atomic
-    def update(self, request, *args, **kwargs):
-        return super().update(request, *args, **kwargs)
+    def perform_create(self, serializer):
+        if not self.request.user.is_staff:
+            raise PermissionDenied("Solo el personal de gestión puede registrar personas.")
+        serializer.save()
 
-    @transaction.atomic
     def perform_destroy(self, instance):
-        try:
-            instance.delete()
-        except ProtectedError as exc:
-            message = "No se puede eliminar una persona con viviendas asociadas."
-            if instance.managed_sites.exists():
-                message = "No se puede eliminar a la persona responsable de un terreno."
-            raise ValidationError({"detail": message}) from exc
-
+        if not self.request.user.is_staff:
+            raise PermissionDenied("Solo el personal de gestión puede eliminar personas.")
+        instance.delete()

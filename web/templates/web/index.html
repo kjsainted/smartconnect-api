@@ -17,7 +17,7 @@
     </div>
     <nav id="nav" aria-label="Navegación principal"></nav>
     <div class="motto"><strong>SmartConnect</strong><span>Acceso a viviendas</span></div>
-    <div class="meta"><span>Entrega 1</span><span>TI3041 · Unidad 3</span><span id="connection" role="status">Conectando…</span></div>
+    <div class="meta"><span>Entrega 2</span><span>TI3041 · Unidad 3</span><span id="connection" role="status">Conectando…</span></div>
     <header class="hero">
       <span id="module-label" class="tag">MÓDULO · PERSONAS</span>
       <h1 id="title">Personas</h1>
@@ -31,6 +31,7 @@
     </div>
     <section id="panel" role="region" aria-labelledby="panel-title" hidden></section>
     <div id="actions" aria-label="Acciones del registro">
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Salir · {{ user.username }}</button></form>
       <button id="edit">Editar</button><button id="delete">Eliminar</button>
       <a id="json" target="_blank" rel="noopener">Ver JSON en la API</a>
       <button id="copy">Copiar ID</button><a href="/admin/" target="_blank" rel="noopener">Admin de Django</a>

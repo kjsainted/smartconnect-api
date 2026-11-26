@@ -1,14 +1,19 @@
+import os
 from datetime import date
 
-from django.core.management.base import BaseCommand
+from django.contrib.auth import get_user_model
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from housing.models import Dwelling, DwellingMembership, Site
+from housing.models import AccessPoint, Dwelling, DwellingMembership, Site
 from people.models import Person
 
 
 class Command(BaseCommand):
     help = "Carga la muestra ficticia de dos terrenos y sus vínculos residenciales."
+
+    def add_arguments(self, parser):
+        parser.add_argument("--cuentas", action="store_true", help="Prepara las cuentas del laboratorio local.")
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -38,5 +43,21 @@ class Command(BaseCommand):
                     defaults={"role":participation, "since":date(2026,3,1),
                               "assigned_by":people[assigner] if assigner is not None else None},
                 )
+        for site, name, kind, dwelling in [
+            (north, "Portón norte", "GATE", None), (south, "Portón sur", "GATE", None),
+            (north, "Puerta A-101", "DOOR", Dwelling.objects.get(code="A-101")),
+        ]:
+            AccessPoint.objects.get_or_create(site=site, name=name, defaults={"kind": kind, "dwelling": dwelling})
+        if options["cuentas"]:
+            for username, person, staff in [("lia.demo", people[0], False), ("bruno.demo", people[1], True)]:
+                if person.user_id and person.user.username == username:
+                    continue
+                if person.user_id or get_user_model().objects.filter(username=username).exists():
+                    raise CommandError(f"Revisa el vínculo de {username} en Django Admin.")
+                password = os.environ.get("SMARTCONNECT_DEMO_PASSWORD")
+                if not password:
+                    raise CommandError("Define SMARTCONNECT_DEMO_PASSWORD antes de crear cuentas locales.")
+                person.user = get_user_model().objects.create_user(username, password=password, is_staff=staff)
+                person.save(update_fields=["user"])
         self.stdout.write(self.style.SUCCESS("Muestra de SmartConnect cargada."))
 

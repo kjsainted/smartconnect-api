@@ -1,0 +1,209 @@
+(node:22108) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+SmartConnect · Segundo avance
+
+□ 1 · Identidad y alcance
+└ Listado sin token
+  GET http://127.0.0.1:63966/api/viviendas/ [401 Unauthorized, 434B, 237ms]
+  √  HTTP 401
+
+└ Login de Lía
+  POST http://127.0.0.1:63966/api/token/ [200 OK, 786B, 702ms]
+  √  HTTP 200
+  √  Entrega token de renovación
+
+└ Renovar token de Lía
+  POST http://127.0.0.1:63966/api/token/refresh/ [200 OK, 541B, 5ms]
+  √  HTTP 200
+  √  Entrega token de acceso
+
+└ Viviendas visibles de Lía
+  GET http://127.0.0.1:63966/api/viviendas/ [200 OK, 1.9kB, 13ms]
+  √  HTTP 200
+  √  B-201 visible y B-202 oculta
+
+└ Ficha propia de Lía
+  GET http://127.0.0.1:63966/api/personas/ [200 OK, 406B, 9ms]
+  √  HTTP 200
+  √  Una ficha personal
+
+└ Login de Bruno para los maestros
+  POST http://127.0.0.1:63966/api/token/ [200 OK, 786B, 669ms]
+  √  HTTP 200
+
+└ Identificar a Bruno
+  GET http://127.0.0.1:63966/api/personas/ [200 OK, 889B, 6ms]
+  √  HTTP 200
+
+□ 2 · Cuatro maestros
+└ Listar personas
+  GET http://127.0.0.1:63966/api/personas/ [200 OK, 889B, 7ms]
+  √  HTTP 200
+
+└ Crear persona
+  POST http://127.0.0.1:63966/api/personas/ [201 Created, 416B, 55ms]
+  √  HTTP 201
+
+└ Editar persona
+  PATCH http://127.0.0.1:63966/api/personas/7/ [200 OK, 433B, 20ms]
+  √  HTTP 200
+
+└ Leer persona después de editar
+  GET http://127.0.0.1:63966/api/personas/7/ [200 OK, 433B, 6ms]
+  √  HTTP 200
+  √  Persiste phone
+
+└ Listar terrenos
+  GET http://127.0.0.1:63966/api/terrenos/ [200 OK, 403B, 6ms]
+  √  HTTP 200
+
+└ Crear terreno
+  POST http://127.0.0.1:63966/api/terrenos/ [201 Created, 364B, 25ms]
+  √  HTTP 201
+
+└ Editar terreno
+  PATCH http://127.0.0.1:63966/api/terrenos/3/ [200 OK, 371B, 20ms]
+  √  HTTP 200
+
+└ Leer terreno después de editar
+  GET http://127.0.0.1:63966/api/terrenos/3/ [200 OK, 371B, 6ms]
+  √  HTTP 200
+  √  Persiste el nombre
+
+└ Listar viviendas
+  GET http://127.0.0.1:63966/api/viviendas/ [200 OK, 2.42kB, 9ms]
+  √  HTTP 200
+
+└ Crear vivienda
+  POST http://127.0.0.1:63966/api/viviendas/ [201 Created, 656B, 25ms]
+  √  HTTP 201
+
+└ Editar vivienda
+  PATCH http://127.0.0.1:63966/api/viviendas/5/ [200 OK, 672B, 30ms]
+  √  HTTP 200
+
+└ Leer vivienda después de editar
+  GET http://127.0.0.1:63966/api/viviendas/5/ [200 OK, 672B, 9ms]
+  √  HTTP 200
+  √  Persiste description
+
+└ Listar puntos-acceso
+  GET http://127.0.0.1:63966/api/puntos-acceso/ [200 OK, 516B, 6ms]
+  √  HTTP 200
+
+└ Crear punto
+  POST http://127.0.0.1:63966/api/puntos-acceso/ [201 Created, 386B, 23ms]
+  √  HTTP 201
+
+└ Editar punto
+  PATCH http://127.0.0.1:63966/api/puntos-acceso/4/ [200 OK, 390B, 24ms]
+  √  HTTP 200
+
+└ Leer punto después de editar
+  GET http://127.0.0.1:63966/api/puntos-acceso/4/ [200 OK, 390B, 8ms]
+  √  HTTP 200
+  √  Persiste name
+
+□ 3 · Asignación y rechazos
+└ Bruno designa a Lía como administradora de la vivienda temporal
+  POST http://127.0.0.1:63966/api/viviendas/5/asignaciones/ [201 Created, 461B, 36ms]
+  √  HTTP 201
+
+└ Lía asigna a la persona como arrendataria
+  POST http://127.0.0.1:63966/api/viviendas/5/asignaciones/ [201 Created, 444B, 27ms]
+  √  HTTP 201
+  √  El servidor registra a Lía como solicitante
+
+└ Leer la asignación persistida
+  GET http://127.0.0.1:63966/api/viviendas/5/ [200 OK, 1.02kB, 10ms]
+  √  HTTP 200
+  √  Existe el vínculo esperado
+
+└ Rechazar el duplicado aunque se pida otro rol
+  POST http://127.0.0.1:63966/api/viviendas/5/asignaciones/ [400 Bad Request, 374B, 12ms]
+  √  HTTP 400
+
+└ Comprobar que el duplicado conserva el estado
+  GET http://127.0.0.1:63966/api/viviendas/5/ [200 OK, 1.02kB, 11ms]
+  √  HTTP 200
+  √  Se conservan todas las participaciones
+
+└ Leer participaciones de B-201 antes del intento
+  GET http://127.0.0.1:63966/api/viviendas/3/ [200 OK, 851B, 10ms]
+  √  HTTP 200
+
+└ Denegar la asignación en B-201
+  POST http://127.0.0.1:63966/api/viviendas/3/asignaciones/ [403 Forbidden, 363B, 8ms]
+  √  HTTP 403
+
+└ Comprobar que B-201 sigue igual
+  GET http://127.0.0.1:63966/api/viviendas/3/ [200 OK, 851B, 8ms]
+  √  HTTP 200
+  √  Se conservan todas las participaciones
+
+□ 4 · Bajas y protección de relaciones
+└ Terreno con vivienda y punto
+  DELETE http://127.0.0.1:63966/api/terrenos/3/ [400 Bad Request, 404B, 7ms]
+  √  HTTP 400
+
+└ Vivienda con punto particular
+  DELETE http://127.0.0.1:63966/api/viviendas/5/ [400 Bad Request, 404B, 11ms]
+  √  HTTP 400
+
+└ Persona con participación
+  DELETE http://127.0.0.1:63966/api/personas/7/ [400 Bad Request, 404B, 11ms]
+  √  HTTP 400
+
+└ Eliminar punto
+  DELETE http://127.0.0.1:63966/api/puntos-acceso/4/ [204 No Content, 296B, 16ms]
+  √  HTTP 204
+
+└ Confirmar baja de punto
+  GET http://127.0.0.1:63966/api/puntos-acceso/4/ [404 Not Found, 374B, 8ms]
+  √  HTTP 404
+
+└ Eliminar vivienda
+  DELETE http://127.0.0.1:63966/api/viviendas/5/ [204 No Content, 296B, 21ms]
+  √  HTTP 204
+
+└ Confirmar baja de vivienda
+  GET http://127.0.0.1:63966/api/viviendas/5/ [404 Not Found, 374B, 9ms]
+  √  HTTP 404
+
+└ Eliminar terreno
+  DELETE http://127.0.0.1:63966/api/terrenos/3/ [204 No Content, 296B, 22ms]
+  √  HTTP 204
+
+└ Confirmar baja de terreno
+  GET http://127.0.0.1:63966/api/terrenos/3/ [404 Not Found, 374B, 8ms]
+  √  HTTP 404
+
+└ Eliminar persona
+  DELETE http://127.0.0.1:63966/api/personas/7/ [204 No Content, 296B, 19ms]
+  √  HTTP 204
+
+└ Confirmar baja de persona
+  GET http://127.0.0.1:63966/api/personas/7/ [404 Not Found, 374B, 7ms]
+  √  HTTP 404
+
+┌─────────────────────────┬───────────────────┬───────────────────┐
+│                         │          executed │            failed │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              iterations │                 1 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│                requests │                42 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│            test-scripts │                42 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│      prerequest-scripts │                 0 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              assertions │                54 │                 0 │
+├─────────────────────────┴───────────────────┴───────────────────┤
+│ total run duration: 5.7s                                        │
+├─────────────────────────────────────────────────────────────────┤
+│ total data received: 11.59kB (approx)                           │
+├─────────────────────────────────────────────────────────────────┤
+│ average response time: 51ms [min: 5ms, max: 702ms, s.d.: 146ms] │
+└─────────────────────────────────────────────────────────────────┘

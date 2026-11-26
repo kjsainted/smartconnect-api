@@ -1,3 +1,5 @@
+import {figures} from "./figures.js";
+
 // Cada módulo tiene un mosaico de caracteres. El contorno de Personas procede de la referencia del proyecto.
 const motifs = {
   people: String.raw`         :******:             :+*+**:             .+*****:              .+++:.
@@ -51,6 +53,14 @@ const motifs = {
 };
 
 export function setAsciiBackground(stage, module) {
+  const figure = stage.querySelector(".module-figure pre");
+  const drawing = figures[module];
+  if (figure.textContent !== drawing) {
+    const lines = drawing.split("\n");
+    figure.style.setProperty("--figure-columns", Math.max(...lines.map(line => line.length)));
+    figure.style.setProperty("--figure-lines", lines.length);
+    figure.textContent = drawing;
+  }
   const art = motifs[module].split("\n");
   const tileWidth = Math.max(...art.map(line => line.length)) + 6;
   const layer = stage.querySelector(".ascii-pattern");

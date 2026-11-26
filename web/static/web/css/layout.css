@@ -41,15 +41,18 @@ button:disabled, a:not([href]) { cursor:default; }
   background:linear-gradient(0deg,var(--color-fondo),transparent 17%, transparent 83%,var(--color-fondo)),
     linear-gradient(0deg,transparent 30%,color-mix(in srgb,var(--color-fondo) 70%,transparent) 50%,transparent 72%);
 }
-#nav, .motto, .meta, .hero, #cards, #caption, .carousel-tools, #panel, #actions, #theme, .logo, .maquette { position:absolute; }
-.maquette {
+#nav, .motto, .meta, .hero, #cards, #caption, .carousel-tools, #panel, #actions, #theme, .logo, .module-figure { position:absolute; }
+.module-figure {
   left:var(--panel-x); top:var(--panel-y); width:var(--panel-w); height:var(--panel-h);
-  display:grid; place-items:center; pointer-events:none;
+  display:grid; place-items:center; pointer-events:none; container-type:size;
 }
-.maquette img { width:112%; max-width:none; height:auto; grid-area:1/1; }
-.maquette::before { content:""; grid-area:1/1; width:90%; height:65%; border-radius:50%;
-  background:radial-gradient(ellipse,color-mix(in srgb,var(--dust) 14%,transparent),transparent 70%); }
-.stage:has(#panel:not([hidden])) .maquette { opacity:0; }
+.module-figure pre {
+  margin:0; white-space:pre; user-select:none; font-family:Consolas,"Courier New",monospace;
+  font-weight:600; line-height:1; letter-spacing:0;
+  font-size:min(calc(155cqw / var(--figure-columns,88)),calc(92cqh / var(--figure-lines,39)));
+  color:var(--color-texto); text-shadow:0 0 1px var(--color-fondo);
+}
+.stage:has(#panel:not([hidden])) .module-figure { opacity:0; }
 
 #nav, #actions { display:grid; align-content:start; justify-items:start; color:var(--color-apoyo); }
 #nav { left:var(--nav-x); top:var(--nav-y); width:var(--nav-w); height:var(--nav-h); grid-auto-rows:var(--nav-step); }
@@ -166,14 +169,14 @@ input[type=checkbox] { width:16px; height:16px; accent-color:var(--plum); }
 
 @media (prefers-reduced-motion:no-preference) {
   .enter .hero { animation:hero .62s .11s both; }
-  .enter .maquette { animation:arrive .67s .15s both; --dy:16px; }
+  .enter .module-figure { animation:arrive .67s .15s both; --dy:16px; }
   .enter .card { animation:cards .62s .13s both; }
   .enter .motto { --dy:-51px; animation:arrive .63s .12s both; }
   .enter #nav { --dx:-141px; animation:arrive .4s .69s both; }
   .enter #actions { --dx:-270px; animation:arrive .4s .7s both; }
   .enter .meta { --dx:76px; animation:arrive .4s .74s both; }
   .enter #caption,.enter .logo,.enter #theme,.enter .carousel-tools { animation:fade .4s .76s both; }
-  .card,.maquette,.pill { transition:transform .18s ease-out, opacity .16s, background-color .16s; }
+  .card,.module-figure,.pill { transition:transform .18s ease-out, opacity .16s, background-color .16s; }
   #panel:not([hidden]) { animation:arrive .19s ease-out both; --dy:6px; }
 }
 
@@ -202,7 +205,7 @@ label.field { display:block; }
     grid-template-areas:"brand meta" "nav nav" "title title" "house house" "cards cards" "caption tools" "actions actions" "theme logo";
     align-content:space-between; align-items:center; gap:16px 12px;
   }
-  .stage > :is(.motto,.meta,#nav,.hero,.maquette,#cards,#caption,.carousel-tools,#actions,#theme,.logo) {
+  .stage > :is(.motto,.meta,#nav,.hero,.module-figure,#cards,#caption,.carousel-tools,#actions,#theme,.logo) {
     position:static; transform:none; animation:none; min-width:0;
   }
   .motto { grid-area:brand; width:auto; height:auto; align-items:flex-start; }
@@ -210,9 +213,7 @@ label.field { display:block; }
   #nav { grid-area:nav; height:auto; width:100%; display:flex; flex-wrap:wrap; gap:6px 16px; }
   #nav > * { min-height:28px; }
   .hero { grid-area:title; width:100%; gap:10px; min-height:0; }
-  .maquette { grid-area:house; width:100%; height:clamp(125px,23dvh,240px); display:flex; justify-content:center; }
-  .maquette::before { display:none; }
-  .maquette img { width:100%; height:100%; object-fit:contain; }
+  .module-figure { grid-area:house; width:100%; height:clamp(125px,23dvh,240px); display:flex; justify-content:center; }
   .stage > #cards { grid-area:cards; width:100%; height:var(--cards-h); position:relative; inset:auto; }
   #caption { grid-area:caption; width:auto; height:auto; }
   .carousel-tools { grid-area:tools; }

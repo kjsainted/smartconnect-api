@@ -14,8 +14,8 @@
   {{ managed_sites|json_script:"managed-sites" }}
   <main class="stage" id="stage" data-staff="{{ user.is_staff|yesno:'true,false' }}" data-person="{{ person_id }}">
     <pre class="ascii-pattern" aria-hidden="true"></pre>
-    <div class="maquette" aria-hidden="true">
-      <img src="{% static 'web/img/maqueta.webp' %}" alt="" width="600" height="600">
+    <div class="module-figure" aria-hidden="true">
+      <pre></pre>
     </div>
     <nav id="nav" aria-label="Navegación principal"></nav>
     <div class="motto"><strong>SmartConnect</strong><span>Acceso a viviendas</span></div>

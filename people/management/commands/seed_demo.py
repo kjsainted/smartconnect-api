@@ -23,7 +23,7 @@ class Command(BaseCommand):
         for number, (first, last) in enumerate(names, start=1):
             person, _ = Person.objects.get_or_create(
                 email=f"demo{number}@example.com",
-                defaults={"first_name": first, "last_name": last, "phone": f"0000-00{number:02}"},
+                defaults={"first_name": first, "last_name": last, "phone": f"000000{number:02}"},
             )
             people.append(person)
         north, _ = Site.objects.get_or_create(name="Parque Norte", defaults={"administrator":people[1]})
@@ -36,7 +36,7 @@ class Command(BaseCommand):
             ("B-202", "Departamento del ala sur", south, "APARTMENT", [(3,role.ADMIN_OWNER,None),(4,role.COHABITANT,3)]),
         ]
         for code, label, site, kind, links in homes:
-            home, _ = Dwelling.objects.update_or_create(code=code, defaults={"description":label,"site":site,"kind":kind})
+            home, _ = Dwelling.objects.update_or_create(reference=code, defaults={"description":label,"site":site,"kind":kind})
             for index, participation, assigner in links:
                 DwellingMembership.objects.update_or_create(
                     person=people[index], dwelling=home,
@@ -45,7 +45,7 @@ class Command(BaseCommand):
                 )
         for site, name, kind, dwelling in [
             (north, "Portón norte", "GATE", None), (south, "Portón sur", "GATE", None),
-            (north, "Puerta A-101", "DOOR", Dwelling.objects.get(code="A-101")),
+            (north, "Puerta A-101", "DOOR", Dwelling.objects.get(reference="A-101")),
         ]:
             AccessPoint.objects.get_or_create(site=site, name=name, defaults={"kind": kind, "dwelling": dwelling})
         if options["cuentas"]:

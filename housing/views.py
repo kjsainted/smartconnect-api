@@ -7,6 +7,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 from config.viewsets import ScopedViewSet
+from people.models import Person
 from .models import AccessPoint, Dwelling, DwellingMembership, Site
 from .serializers import (
     AccessPointSerializer, AssignmentSerializer, DwellingSerializer, MembershipSerializer, SiteSerializer,
@@ -74,12 +75,16 @@ class DwellingViewSet(ScopedViewSet):
                 raise ValidationError({"site": "Reubica primero los puntos de acceso particulares."})
         serializer.save()
 
-    @action(detail=True, methods=["post"], url_path="asignaciones")
+    @action(detail=True, methods=["get", "post"], url_path="asignaciones")
     @transaction.atomic
     def assign(self, request, pk=None):
         home = self.get_object()
         if not managed_homes(request.user).filter(pk=home.pk).exists():
             raise PermissionDenied("Debes administrar este terreno o ser propietario administrador de la vivienda.")
+        if request.method == "GET":
+            available = Person.objects.exclude(dwelling_links__dwelling=home).order_by("last_name", "first_name", "pk")
+            return Response({"people": list(available.values("id", "first_name", "last_name")),
+                             "roles": dict(DwellingMembership.Role.choices)})
         form = AssignmentSerializer(data=request.data)
         form.is_valid(raise_exception=True)
         data = form.validated_data
@@ -90,7 +95,7 @@ class DwellingViewSet(ScopedViewSet):
         )
         if not created:
             raise ValidationError({"person": "La persona ya tiene una participación en esta vivienda."})
-        return Response(MembershipSerializer(link).data, status=status.HTTP_201_CREATED)
+        return Response(MembershipSerializer(link, context=self.get_serializer_context()).data, status=status.HTTP_201_CREATED)
 
 
 class AccessPointViewSet(ScopedViewSet):

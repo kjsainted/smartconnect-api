@@ -22,7 +22,8 @@ erDiagram
         string first_name
         string last_name
         string email UK
-        string phone
+        string phone "solo dígitos"
+        string previous_phone "original anterior a la validación"
     }
     TERRENO {
         int id PK
@@ -31,7 +32,7 @@ erDiagram
     }
     VIVIENDA {
         int id PK
-        string code UK
+        string reference UK "código histórico opcional"
         string description
         int site_id FK
         string kind

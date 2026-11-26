@@ -167,8 +167,8 @@
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
                   "const body = pm.response.json();",
-                  "pm.environment.set('sur_id', body.find(h => h.code === 'B-201').id);",
-                  "pm.test('B-201 visible y B-202 oculta', function () { pm.expect(body.map(h=>h.code)).to.include('B-201').and.not.include('B-202'); });"
+                  "pm.environment.set('sur_id', body.find(h => h.reference === 'B-201').id);",
+                  "pm.test('B-201 visible y B-202 oculta', function () { pm.expect(body.map(h=>h.reference)).to.include('B-201').and.not.include('B-202'); });"
                 ]
               }
             }
@@ -409,7 +409,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"phone\": \"555-0100\"\n}",
+              "raw": "{\n  \"phone\": \"5550100\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -460,7 +460,7 @@
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
                   "const body = pm.response.json();",
-                  "pm.test('Persiste phone', function () { pm.expect(body.phone).to.eql(\"555-0100\"); });"
+                  "pm.test('Persiste phone', function () { pm.expect(body.phone).to.eql(\"5550100\"); });"
                 ]
               }
             }
@@ -695,7 +695,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"code\": \"V-{{corrida}}\",\n  \"description\": \"Demostración\",\n  \"site\": {{terreno}},\n  \"kind\": \"HOUSE\",\n  \"owner_ids\": [\n    {{bruno_id}}\n  ]\n}",
+              "raw": "{\n  \"description\": \"Demostración\",\n  \"site\": {{terreno}},\n  \"kind\": \"HOUSE\",\n  \"owner_ids\": [\n    {{bruno_id}}\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"

@@ -45,6 +45,10 @@ Para probar con otras cuentas, crea un superusuario con `manage.py createsuperus
 
 Roles admitidos: `ADMIN_OWNER`, `OWNER`, `TENANT` y `COHABITANT`. El servidor guarda al solicitante en `assigned_by`. La respuesta de éxito es 201. Una segunda participación para la misma persona y vivienda devuelve 400. Puedes revisar los vínculos persistidos en `memberships` del detalle de la vivienda. Una persona vinculada, un terreno ocupado y una vivienda con un punto particular responden 400 al intentar eliminarlos. Al eliminar una vivienda sin puntos particulares se eliminan sus participaciones, como en el avance 1.
 
+El teléfono es opcional y admite hasta 20 dígitos, incluidos ceros iniciales. La migración conserva los valores antiguos modificados en el campo de administración **Teléfono anterior**. El código de vivienda se obtiene automáticamente de su ID. Los códigos previos, como A-101, se conservan como referencias. En la ficha de vivienda puedes abrir la ficha de cada propietario y volver. Los datos de contacto siguen sujetos a los permisos de Personas. El formulario de terreno carga las personas disponibles para elegir al responsable por ID y nombre.
+
+La interfaz adapta los cuatro módulos al tamaño de la ventana. Cada módulo tiene un fondo ASCII propio con desplazamiento horizontal. La preferencia del sistema de reducir movimiento deja el patrón estático. En el detalle de una vivienda se muestra tu participación. Con autoridad sobre esa vivienda, **Asignar persona** ofrece los candidatos disponibles y permite elegir su rol. Los diálogos mantienen el foco y se cierran con Escape.
+
 ## Demostración con Apidog
 
 1. Importa [la colección del segundo avance](docs/apidog/avance-2.postman_collection.json) en formato Postman v2.1. Selecciona un entorno local. Define `base_url` como `http://127.0.0.1:8000` y `clave_demo` como el valor local que elegiste al cargar la muestra.

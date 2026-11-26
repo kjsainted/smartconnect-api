@@ -1,17 +1,28 @@
 from rest_framework import serializers
-from rest_framework.validators import UniqueValidator
+
 
 from people.models import Person
 from .models import AccessPoint, Dwelling, DwellingMembership, OWNER_ROLES, Site
 
 
 class OwnerSerializer(serializers.ModelSerializer):
+    can_view_profile = serializers.SerializerMethodField()
+
+    def get_can_view_profile(self, person):
+        user = self.context["request"].user
+        return user.is_staff or person.user_id == user.pk
+
     class Meta:
         model = Person
-        fields = ("id", "first_name", "last_name")
+        fields = ("id", "first_name", "last_name", "can_view_profile")
 
 
 class SiteSerializer(serializers.ModelSerializer):
+    administrator = serializers.PrimaryKeyRelatedField(
+        queryset=Person.objects.all(),
+        error_messages={"does_not_exist": "Selecciona una persona existente."},
+    )
+
     class Meta:
         model = Site
         fields = ("id", "name", "administrator")
@@ -57,17 +68,16 @@ class DwellingSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Dwelling
-        fields = ("id", "code", "description", "site", "site_name", "kind", "kind_label",
+        fields = ("id", "code", "reference", "description", "site", "site_name", "kind", "kind_label",
                   "owners", "owner_ids", "memberships")
         extra_kwargs = {
-            "code": {"validators": [UniqueValidator(queryset=Dwelling.objects.all(),
-                                                   message="Ya existe una vivienda con este código.")]},
+
             "site": {"error_messages": {"does_not_exist": "El terreno seleccionado no existe."}},
         }
 
     def get_owners(self, dwelling):
         owners = [link.person for link in dwelling.memberships.all() if link.role in OWNER_ROLES]
-        return OwnerSerializer(owners, many=True).data
+        return OwnerSerializer(owners, many=True, context=self.context).data
 
     def validate_owner_ids(self, values):
         if len(values) != len(set(values)):

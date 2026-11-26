@@ -17,8 +17,8 @@ class AvanceDosTests(APITestCase):
         with patch.dict(os.environ, {"SMARTCONNECT_DEMO_PASSWORD": cls.password}):
             call_command("seed_demo", cuentas=True, stdout=StringIO())
         cls.lia = Person.objects.get(user__username="lia.demo")
-        cls.north = Dwelling.objects.get(code="A-101")
-        cls.south = Dwelling.objects.get(code="B-201")
+        cls.north = Dwelling.objects.get(reference="A-101")
+        cls.south = Dwelling.objects.get(reference="B-201")
         cls.guest = Person.objects.get(email="demo6@example.com")
 
     def login(self, name="lia.demo"):
@@ -39,8 +39,8 @@ class AvanceDosTests(APITestCase):
     def test_scope_limits_list_detail_and_update(self):
         self.login()
         visible = self.client.get("/api/viviendas/").data
-        self.assertEqual({d["code"] for d in visible}, {"A-101", "A-102", "B-201"})
-        self.assertEqual(self.client.get(f"/api/viviendas/{Dwelling.objects.get(code='B-202').pk}/").status_code, 403)
+        self.assertEqual({d["reference"] for d in visible}, {"A-101", "A-102", "B-201"})
+        self.assertEqual(self.client.get(f"/api/viviendas/{Dwelling.objects.get(reference='B-202').pk}/").status_code, 403)
         result = self.client.patch(f"/api/viviendas/{self.south.pk}/", {"description": "Cambio"}, format="json")
         self.assertEqual(result.status_code, 403)
         self.assertEqual([p["id"] for p in self.client.get("/api/personas/").data], [self.lia.pk])
@@ -89,6 +89,48 @@ class AvanceDosTests(APITestCase):
         account.save(update_fields=["is_staff"])
         url = f"/api/viviendas/{self.north.pk}/asignaciones/"
         self.assertEqual(self.client.post(url, {"person": self.guest.pk, "role": "TENANT"}).status_code, 403)
+
+    def test_phone_requires_digits_and_preserves_leading_zero(self):
+        self.login("bruno.demo")
+        url = f"/api/personas/{self.guest.pk}/"
+        for invalid in ["letras", "56-123", "+56123", "123 4"]:
+            self.assertEqual(self.client.patch(url, {"phone": invalid}).status_code, 400)
+        result = self.client.patch(url, {"phone": "0012345"})
+        self.assertEqual(result.data["phone"], "0012345")
+        self.assertEqual(self.client.patch(url, {"phone": ""}).status_code, 200)
+
+    def test_generated_code_and_existing_responsible(self):
+        self.login("bruno.demo")
+        self.assertEqual(self.client.post("/api/terrenos/", {"name":"Prueba", "administrator":999999}).status_code, 400)
+        result = self.client.post("/api/viviendas/", {"site":self.north.site_id, "kind":"HOUSE",
+                                  "owner_ids":[self.lia.pk]}, format="json")
+        self.assertEqual(result.status_code, 201)
+        pk = result.data["id"]
+        self.assertEqual(result.data["code"], str(pk))
+        self.assertIsNone(result.data["reference"])
+        updated = self.client.patch(f"/api/viviendas/{pk}/", {"code":"manual", "reference":"manual"})
+        self.assertEqual(updated.data["code"], str(pk))
+        self.assertIsNone(updated.data["reference"])
+
+    def test_owner_navigation_respects_person_permissions(self):
+        self.login()
+        home = self.client.get(f"/api/viviendas/{self.north.pk}/").data
+        for owner in home["owners"]:
+            is_self = owner["id"] == self.lia.pk
+            self.assertEqual(owner["can_view_profile"], is_self)
+            self.assertEqual(self.client.get(f"/api/personas/{owner['id']}/").status_code, 200 if is_self else 403)
+
+    def test_assignment_directory_uses_dwelling_authority_and_minimal_fields(self):
+        self.login()
+        url = f"/api/viviendas/{self.north.pk}/asignaciones/"
+        result = self.client.get(url)
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(set(result.data["roles"]), set(DwellingMembership.Role.values))
+        people = result.data["people"]
+        self.assertTrue(all(set(p) == {"id", "first_name", "last_name"} for p in people))
+        self.assertIn(self.guest.pk, [p["id"] for p in people])
+        self.assertNotIn(self.lia.pk, [p["id"] for p in people])
+        self.assertEqual(self.client.get(f"/api/viviendas/{self.south.pk}/asignaciones/").status_code, 403)
 
     def test_seed_and_web_session(self):
         user = self.lia.user

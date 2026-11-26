@@ -6,18 +6,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SmartConnect · Acceso a viviendas</title>
   <link rel="icon" href="{% static 'web/img/logo.svg' %}" type="image/svg+xml">
-  <link rel="stylesheet" href="{% static 'web/css/tokens.css' %}">
-  <link rel="stylesheet" href="{% static 'web/css/layout.css' %}">
-  <script type="module" src="{% static 'web/js/app.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'web/css/tokens.css' %}?v=avance2-ascii-2">
+  <link rel="stylesheet" href="{% static 'web/css/layout.css' %}?v=avance2-ascii-2">
+  <script type="module" src="{% static 'web/js/app.js' %}?v=avance2-ascii-2"></script>
 </head>
 <body>
-  <main class="stage" id="stage">
-    <div class="maquette" aria-hidden="true">
-      <img src="{% static 'web/img/maqueta.webp' %}" alt="" width="600" height="600">
+  {{ managed_sites|json_script:"managed-sites" }}
+  <main class="stage" id="stage" data-staff="{{ user.is_staff|yesno:'true,false' }}" data-person="{{ person_id }}">
+    <pre class="ascii-pattern" aria-hidden="true"></pre>
+    <div class="module-figure" aria-hidden="true">
+      <pre></pre>
     </div>
     <nav id="nav" aria-label="Navegación principal"></nav>
     <div class="motto"><strong>SmartConnect</strong><span>Acceso a viviendas</span></div>
-    <div class="meta"><span>Entrega 1</span><span>TI3041 · Unidad 3</span><span id="connection" role="status">Conectando…</span></div>
+    <div class="meta"><span>Entrega 2</span><span>TI3041 · Unidad 3</span><span id="connection" role="status">Conectando…</span></div>
     <header class="hero">
       <span id="module-label" class="tag">MÓDULO · PERSONAS</span>
       <h1 id="title">Personas</h1>
@@ -29,8 +31,10 @@
       <button id="previous" aria-label="Registro anterior" title="Registro anterior (←)">←</button>
       <button id="next" aria-label="Registro siguiente" title="Registro siguiente (→)">→</button>
     </div>
-    <section id="panel" role="region" aria-labelledby="panel-title" hidden></section>
+    <dialog id="panel" aria-labelledby="panel-title" hidden></dialog>
+    <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
     <div id="actions" aria-label="Acciones del registro">
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Salir · {{ user.username }}</button></form>
       <button id="edit">Editar</button><button id="delete">Eliminar</button>
       <a id="json" target="_blank" rel="noopener">Ver JSON en la API</a>
       <button id="copy">Copiar ID</button><a href="/admin/" target="_blank" rel="noopener">Admin de Django</a>

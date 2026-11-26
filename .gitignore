@@ -4,6 +4,7 @@ db.sqlite3-*
 __pycache__/
 *.py[cod]
 .env
+.django-secret
 .vscode/
 .idea/
 Thumbs.db

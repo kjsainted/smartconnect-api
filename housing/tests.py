@@ -1,6 +1,7 @@
 from datetime import date
 from io import StringIO
 
+from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from rest_framework.test import APITestCase
 
@@ -11,7 +12,8 @@ from people.models import Person
 class MembershipTests(APITestCase):
     def setUp(self):
         call_command("seed_demo", stdout=StringIO())
-        self.home = Dwelling.objects.get(code="A-101")
+        self.client.force_authenticate(get_user_model().objects.create_user("gestion-test", is_staff=True))
+        self.home = Dwelling.objects.get(reference="A-101")
         self.url = f"/api/viviendas/{self.home.pk}/"
 
     def test_seed_is_idempotent_and_crosses_sites(self):
@@ -29,7 +31,7 @@ class MembershipTests(APITestCase):
                 "kind":"HOUSE", "owner_ids":invalid_ids}, format="json")
             self.assertEqual(response.status_code, 400)
         self.home.refresh_from_db()
-        self.assertEqual(self.home.code, "A-101")
+        self.assertEqual(self.home.code, str(self.home.pk))
         self.assertCountEqual(self.home.members.values_list("pk", flat=True), old_ids)
 
     def test_patch_preserves_tenants_and_admin_role(self):
@@ -46,7 +48,7 @@ class MembershipTests(APITestCase):
         person = Person.objects.get(email="demo3@example.com")
         url = f"/api/personas/{person.pk}/"
         self.assertEqual(self.client.delete(url).status_code, 400)
-        home = Dwelling.objects.get(code="B-201")
+        home = Dwelling.objects.get(reference="B-201")
         self.assertEqual(self.client.delete(f"/api/viviendas/{home.pk}/").status_code, 204)
         self.assertEqual(self.client.delete(url).status_code, 204)
         self.assertEqual(self.client.get(url).status_code, 404)

@@ -16,7 +16,7 @@ class Dwelling(models.Model):
         HOUSE = "HOUSE", "Casa"
         APARTMENT = "APARTMENT", "Departamento"
 
-    code = models.CharField("código", max_length=20, unique=True)
+    reference = models.CharField("referencia anterior", max_length=20, unique=True, null=True, blank=True, editable=False)
     description = models.CharField("descripción", max_length=200, blank=True)
     site = models.ForeignKey(Site, on_delete=models.PROTECT, related_name="dwellings")
     kind = models.CharField("tipo", max_length=12, choices=Kind.choices)
@@ -27,8 +27,30 @@ class Dwelling(models.Model):
         verbose_name = "vivienda"
         verbose_name_plural = "viviendas"
 
+    @property
+    def code(self):
+        return str(self.pk) if self.pk is not None else ""
+
     def __str__(self):
-        return self.code
+        return self.reference or self.code
+
+
+class AccessPoint(models.Model):
+    class Kind(models.TextChoices):
+        GATE = "GATE", "Portón"
+        DOOR = "DOOR", "Puerta"
+
+    site = models.ForeignKey(Site, on_delete=models.PROTECT, related_name="access_points")
+    dwelling = models.ForeignKey(Dwelling, on_delete=models.PROTECT, related_name="access_points",
+                                 null=True, blank=True)
+    name = models.CharField("nombre", max_length=100)
+    kind = models.CharField("tipo", max_length=8, choices=Kind.choices)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("site", "name"), name="unique_access_name_per_site")]
+
+    def __str__(self):
+        return self.name
 
 
 class DwellingMembership(models.Model):

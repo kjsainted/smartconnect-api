@@ -1,3 +1,5 @@
+import {setAsciiBackground} from "./ascii.js?v=avance2-ascii-2";
+
 // Cómo modificar
 // Cada módulo declara sus campos, su ruta y las funciones que presentan sus datos.
 // Para activar un recurso previsto, completa su entrada y cambia su estado a «activo».
@@ -19,22 +21,40 @@ const MODULES = {
   housing: {
     endpoint: "/api/viviendas/", singular:"vivienda", plural:"Viviendas", state:"activo",
     fields: [
-      {name:"code", label:"Código", type:"text", required:true, max:20},
+
       {name:"site", label:"Terreno", type:"select", required:true, optionsUrl:"/api/terrenos/"},
       {name:"kind", label:"Tipo de vivienda", type:"select", required:true,
        options:[{id:"HOUSE",name:"Casa"},{id:"APARTMENT",name:"Departamento"}]},
       {name:"description", label:"Descripción", type:"text", required:false, max:200},
       {name:"owner_ids", label:"Propietarios", type:"checkboxes", required:true, source:"people", read:"owners"}
     ],
-    title: h => h.code, short: h => h.code,
+    title: h => h.reference || "Vivienda " + h.code, short: h => h.reference || h.code,
     summary: h => [h.description, h.owners.length + (h.owners.length === 1 ? " propietario" : " propietarios")],
-    detail: h => [["ID",h.id],["Código",h.code],["Terreno",h.site_name],["Tipo",h.kind_label],["Descripción",h.description],
-      ["Propietarios",h.owners.map(p => personName(p) + " · ID " + p.id).join("\n")],
+    detail: h => [["ID",h.id],["Código",h.code],...(h.reference ? [["Referencia anterior",h.reference]] : []),
+      ["Terreno",h.site_name],["Tipo",h.kind_label],["Descripción",h.description],
+      ["Propietarios",ownerLinks(h)],
       ["Participación por persona",h.memberships.map(m => personName(m.person) + " · " + m.role_label +
         (m.assigned_by ? " · Asignó la persona con ID " + m.assigned_by : "") + (m.since ? " · Desde " + m.since : "")).join("\n")]]
   },
   credentials: {plural:"Credenciales",state:"proximamente"},
-  accessPoints: {plural:"Puntos de acceso",state:"proximamente"}
+  sites: {
+    endpoint:"/api/terrenos/", singular:"terreno", plural:"Terrenos", state:"activo",
+    fields:[{name:"name",label:"Nombre",type:"text",required:true,max:100},
+      {name:"administrator",label:"Persona responsable",type:"select",required:true,optionsUrl:"/api/personas/",
+       optionLabel:p=>"ID "+p.id+" · "+personName(p)}],
+    title:s=>s.name, short:s=>s.name, summary:s=>["Responsable · ID "+s.administrator],
+    detail:s=>[["ID",s.id],["Nombre",s.name],["ID de responsable",s.administrator]]
+  },
+  accessPoints: {
+    endpoint:"/api/puntos-acceso/", singular:"punto de acceso", plural:"Puntos de acceso", state:"activo",
+    fields:[{name:"name",label:"Nombre",type:"text",required:true,max:100},
+      {name:"site",label:"Terreno",type:"select",required:true,optionsUrl:"/api/terrenos/"},
+      {name:"dwelling",label:"ID de vivienda (vacío para acceso común)",type:"number"},
+      {name:"kind",label:"Tipo",type:"select",required:true,options:[{id:"GATE",name:"Portón"},{id:"DOOR",name:"Puerta"}]}],
+    title:p=>p.name, short:p=>p.name, summary:p=>[p.dwelling ? "Vivienda · ID "+p.dwelling : "Acceso común"],
+    detail:p=>[["ID",p.id],["Nombre",p.name],["Tipo",p.kind==="GATE" ? "Portón" : "Puerta"],
+      ["ID de terreno",p.site],["Vivienda",p.dwelling || "Acceso común"]]
+  }
 };
 const $ = id => document.getElementById(id);
 const stage = $("stage");
@@ -44,6 +64,27 @@ const config = () => MODULES[state.module];
 const active = () => state.records[state.index];
 let panelRevision = 0;
 let returnFocus = null;
+let feedbackTimer;
+const staff = stage.dataset.staff === "true";
+const viewer = Number(stage.dataset.person);
+const managedSites = new Set(JSON.parse($("managed-sites").textContent));
+function ownLink(home) { return home.memberships.find(link => link.person.id === viewer); }
+function canAssign(home) { return managedSites.has(home.site) || ownLink(home)?.role === "ADMIN_OWNER"; }
+function canCreate() { return staff || (["housing","accessPoints"].includes(state.module) && managedSites.size > 0); }
+function canEdit(record) {
+  if (!record) return false;
+  if (staff || state.module === "people") return true;
+  if (state.module === "housing") return canAssign(record);
+  return managedSites.has(state.module === "sites" ? record.id : record.site);
+}
+function canDelete(record) { return canEdit(record) && (state.module !== "people" || staff); }
+function announce(message) {
+  clearTimeout(feedbackTimer);
+  const status = panel.open ? panel.querySelector('[role="status"]') : $("feedback");
+  if (!status) return;
+  status.textContent = message;
+  feedbackTimer = setTimeout(() => {status.textContent = "";}, 4500);
+}
 
 function element(tag, text, className) {
   const el = document.createElement(tag);
@@ -57,8 +98,9 @@ function button(label, action, className) {
   el.addEventListener("click", action);
   return el;
 }
-function scaleStage() {
-  stage.style.setProperty("--scale", Math.min(innerWidth/stage.offsetWidth, innerHeight/stage.offsetHeight));
+function resizeStage() {
+  setAsciiBackground(stage, state.module);
+  fitTitle();
 }
 function fitTitle() {
   const title = $("title");
@@ -120,10 +162,14 @@ function paint() {
       card.setAttribute("aria-label",(selected ? "Ver detalle de " : "Seleccionar ") + module.title(record));
       card.append(element("span","ID " + record.id,"card-id"),element("strong",selected ? module.title(record) : module.short(record)));
       if (selected) for (const line of module.summary(record).filter(Boolean)) card.append(element("small",line));
+      card.append(element("span",selected ? "Ver ficha →" : "Elegir","card-hint"));
       card.title = [module.title(record), ...module.summary(record)].join(" · ");
     } else {
       card.disabled = true;
-      if (selected) card.textContent = ({loading:"Cargando…",error:"Sin conexión",ready:"Sin registros"})[state.phase];
+      if (selected && state.phase === "ready") {
+        card.classList.add("empty");
+        card.append(element("strong","Sin registros"),element("small",canCreate() ? "Usa «Crear "+module.singular+"» para empezar." : "Aún no tienes registros asignados."));
+      } else if (selected) card.textContent = state.phase === "loading" ? "Cargando…" : "Sin conexión";
       else card.setAttribute("aria-hidden","true");
     }
     cards.append(card);
@@ -134,6 +180,9 @@ function paint() {
   for (const id of ["edit","delete","copy"]) $(id).disabled = !active();
   if (active()) $("json").href = module.endpoint + active().id + "/?format=json";
   else $("json").removeAttribute("href");
+  $("edit").hidden = !canEdit(active());
+  $("delete").hidden = !canDelete(active());
+  $("create").hidden = !canCreate();
   $("create").disabled = state.phase !== "ready";
 }
 function select(index) {
@@ -146,11 +195,12 @@ async function openModule(key, wantedId=null, fallbackIndex=3) {
   if (state.saving) return;
   const revision = ++state.revision;
   closePanel(false);
+  if (key !== state.module || !stage.querySelector(".ascii-pattern").textContent) setAsciiBackground(stage, key);
   Object.assign(state,{module:key,phase:"loading",records:[],index:0});
   nav();
   $("title").textContent=config().plural;
   $("module-label").textContent="MÓDULO · " + config().plural.toLocaleUpperCase("es");
-  $("create").textContent="Nueva " + config().singular;
+  $("create").textContent="Crear " + config().singular;
   fitTitle(); paint();
   try {
     const records = await request(config().endpoint);
@@ -169,6 +219,7 @@ async function openModule(key, wantedId=null, fallbackIndex=3) {
 function closePanel(restore=true) {
   if (state.saving) return;
   ++panelRevision;
+  if (panel.open) panel.close();
   panel.hidden=true;
   if (restore) (returnFocus?.isConnected && returnFocus !== document.body ? returnFocus : $("create")).focus();
 }
@@ -176,15 +227,56 @@ function startPanel(title) {
   if (panel.hidden) returnFocus=document.activeElement;
   const revision = ++panelRevision;
   panel.hidden=false;
+  if (!panel.open) panel.showModal();
   const head=element("div",undefined,"panel-head");
   const heading=element("h2",title); heading.id="panel-title"; heading.tabIndex=-1;
   const close=button("×",() => closePanel(),"close"); close.setAttribute("aria-label","Cerrar panel");
-  head.append(heading,close); panel.replaceChildren(head); heading.focus();
+  const status=element("div","","feedback"); status.setAttribute("role","status");
+  head.append(heading,close); panel.replaceChildren(head,status); heading.focus();
   return revision;
 }
 function panelError(error) {
   const msg=element("p",error.message,"error"); msg.setAttribute("role","alert"); panel.append(msg);
 }
+function ownerLinks(home) {
+  const links = document.createDocumentFragment();
+  for (const owner of home.owners) {
+    links.append(button(personName(owner) + " · ID " + owner.id, () => showOwner(owner, home), "owner-link"));
+  }
+  return links;
+}
+
+function detailList(rows) {
+  const list = element("dl");
+  for (const [label, value] of rows) {
+    const row = element("div", undefined, "detail-row");
+    const description = element("dd");
+    description.append(value || "Sin especificar");
+    row.append(element("dt", label), description);
+    list.append(row);
+  }
+  return list;
+}
+
+async function showOwner(owner, home) {
+  const rev = startPanel("Detalle de persona");
+  const back = button("Volver a la vivienda", () => showDetail(), "pill");
+  try {
+    let rows;
+    if (owner.can_view_profile) {
+      const person = await request(MODULES.people.endpoint + owner.id + "/");
+      rows = MODULES.people.detail(person);
+    } else {
+      const membership = home.memberships.find(link => link.person.id === owner.id);
+      rows = [["ID", owner.id], ["Nombre", owner.first_name], ["Apellido", owner.last_name],
+              ["Participación", membership?.role_label], ["Vivienda", MODULES.housing.title(home)]];
+    }
+    if (rev === panelRevision) panel.append(detailList(rows), back);
+  } catch (err) {
+    if (rev === panelRevision) { panelError(err); panel.append(back); }
+  }
+}
+
 async function showDetail() {
   if (!active() || state.saving) return;
   const module=config(), id=active().id, rev=startPanel("Detalle de " + module.singular);
@@ -193,23 +285,69 @@ async function showDetail() {
     const record=await request(module.endpoint+id+"/");
     if (rev !== panelRevision) return;
     loading.remove();
-    const list=element("dl");
-    for (const [label,value] of module.detail(record)) {
-      const row=element("div",undefined,"detail-row");
-      row.append(element("dt",label),element("dd",value || "Sin especificar"));
-      list.append(row);
+    const rows = module.detail(record);
+    if (state.module === "housing") {
+      const roles = [ownLink(record)?.role_label, managedSites.has(record.site) ? "Responsable del terreno" : ""].filter(Boolean);
+      rows.splice(2, 0, ["Tu participación", roles.join(" · ") || "Personal de gestión"]);
     }
-    panel.append(list,button("Editar",()=>showForm(true),"pill"));
+    panel.append(detailList(rows));
+    if (state.module === "housing" && canAssign(record)) panel.append(button("Asignar persona",()=>showAssignment(record),"pill"));
+    if (canEdit(record)) panel.append(button("Editar",()=>showForm(true),"pill"));
   } catch (err) { if (rev === panelRevision) { loading.remove(); panelError(err); } }
 }
+async function showAssignment(home) {
+  const rev = startPanel("Asignar persona");
+  const url = MODULES.housing.endpoint + home.id + "/asignaciones/";
+  panel.append(element("p", MODULES.housing.title(home) + " · " + home.site_name));
+  const back = button("Volver a la vivienda", () => showDetail(), "pill");
+  try {
+    const choices = await request(url);
+    if (rev !== panelRevision) return;
+    if (!choices.people.length) {
+      panel.append(element("p","Todas las personas disponibles ya participan en esta vivienda."), back);
+      return;
+    }
+    const form = element("form");
+    for (const [key, title, options] of [
+      ["person", "Persona", choices.people.map(p => [p.id, personName(p) + " · ID " + p.id])],
+      ["role", "Participación", Object.entries(choices.roles)]
+    ]) {
+      const group = element("div", undefined, "field");
+      const label = element("label", title), select = element("select");
+      select.id = "assignment-" + key; label.htmlFor = select.id;
+      select.name = key; select.required = true;
+      select.append(new Option("Seleccionar…",""));
+      for (const [value, name] of options) select.append(new Option(name,value));
+      group.append(label,select); form.append(group);
+    }
+    const error = element("p","","error"); error.setAttribute("role","alert");
+    const submit = element("button","Asignar","primary"); submit.type = "submit";
+    const actions = element("div",undefined,"panel-actions"); actions.append(back,submit);
+    form.append(error,actions); panel.append(form);
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (state.saving) return;
+      const data = Object.fromEntries(new FormData(form));
+      state.saving = true; back.disabled = submit.disabled = true; submit.textContent = "Asignando…";
+      try {
+        await request(url,"POST",data);
+        state.saving = false;
+        await openModule("housing",home.id); await showDetail();
+        announce("Participación guardada en " + MODULES.housing.title(home) + ".");
+      } catch (err) { error.textContent = err.fields ? errorText(err.fields) : err.message; }
+      finally { state.saving = false; back.disabled = submit.disabled = false; submit.textContent = "Asignar"; }
+    };
+  } catch (err) { if (rev === panelRevision) { panelError(err); panel.append(back); } }
+}
+
 function errorText(value) {
   if (value && typeof value === "object") return Object.values(value).map(errorText).join(" ");
   return String(value);
 }
 async function showForm(editing) {
-  if (state.saving || state.phase !== "ready" || (editing && !active())) return;
+  if (state.saving || state.phase !== "ready" || (editing ? !canEdit(active()) : !canCreate())) return;
   const module=config(), record=editing ? active() : {};
-  const rev=startPanel((editing ? "Editar " : "Nueva ") + module.singular);
+  const rev=startPanel((editing ? "Editar " : "Crear ") + module.singular);
   const loading=element("p","Cargando…"); panel.append(loading);
   const form=element("form"); form.noValidate=true;
   const errors={};
@@ -221,7 +359,10 @@ async function showForm(editing) {
         const box=element("fieldset"); box.append(element("legend",field.label));
         const choices=await request(MODULES[field.source].endpoint);
         if (rev !== panelRevision) return;
-        const selected=new Set((record[field.read] || []).map(p=>p.id));
+        const current = record[field.read] || [];
+        const available = new Set(choices.map(p=>p.id));
+        choices.push(...current.filter(p=>!available.has(p.id)));
+        const selected=new Set(current.map(p=>p.id));
         if (!choices.length) box.append(element("p","Crea primero una persona para poder seleccionarla."));
         for (const item of choices) {
           const label=element("label"), input=element("input");
@@ -237,16 +378,22 @@ async function showForm(editing) {
         const label = element("label",field.label), select = element("select");
         label.htmlFor=fieldId; select.id=fieldId; select.name=field.name; select.required=field.required;
         select.setAttribute("aria-describedby",fieldId+"-error");
-        const blank=element("option","Seleccionar…"); blank.value=""; select.append(blank);
+        const blank=element("option","Seleccionar…"); blank.value=""; blank.disabled=!!field.required; select.append(blank);
         for (const item of options) {
-          const option=element("option",item.name); option.value=item.id; select.append(option);
+          const option=element("option",field.optionLabel ? field.optionLabel(item) : item.name);
+          option.value=item.id; select.append(option);
         }
         select.value=record[field.name] || "";
         group.append(label,select);
       } else {
         const label=element("label",field.label); label.htmlFor=fieldId;
         const input=element("input");
-        Object.assign(input,{type:field.type,id:fieldId,name:field.name,value:record[field.name] || "",required:field.required,maxLength:field.max});
+        Object.assign(input,{type:field.type,id:fieldId,name:field.name,value:record[field.name] || "",required:!!field.required});
+        if (field.max) input.maxLength=field.max;
+        if (field.type === "tel") {
+          input.inputMode="numeric"; input.pattern="[0-9]*";
+          input.addEventListener("input", () => { input.value=input.value.replace(/[^0-9]/g,""); });
+        }
         input.setAttribute("aria-describedby",fieldId+"-error");
         group.append(label,input);
       }
@@ -263,18 +410,21 @@ async function showForm(editing) {
   form.addEventListener("submit", async event=>{
     event.preventDefault();
     if (state.saving) return;
+    if (!form.reportValidity()) return;
     const values=new FormData(form), data={};
     for (const field of module.fields) {
       data[field.name]=field.type==="checkboxes" ? values.getAll(field.name).map(Number) : values.get(field.name);
+      if (field.type==="number" && !data[field.name]) data[field.name]=null;
       errors[field.name].textContent="";
       for (const control of form.querySelectorAll('[name="'+CSS.escape(field.name)+'"]')) control.removeAttribute("aria-invalid");
     }
-    general.textContent=""; state.saving=true; submit.disabled=true;
+    general.textContent=""; state.saving=true; submit.disabled=true; submit.textContent="Guardando…";
     try {
       const result=await request(module.endpoint+(editing ? record.id+"/" : ""),editing ? "PUT" : "POST",data);
       state.saving=false;
       await openModule(state.module,result.id);
       if (active()?.id===result.id) await showDetail();
+      announce((editing ? "Cambios guardados en " : "Registro creado: ") + module.title(result) + ".");
     } catch (err) {
       if (err.fields && Object.keys(err.fields).length) {
         for (const [name,msg] of Object.entries(err.fields)) {
@@ -284,12 +434,12 @@ async function showForm(editing) {
         const first=Object.keys(err.fields)[0];
         form.querySelector('[name="'+CSS.escape(first)+'"]')?.focus();
       } else general.textContent=err.message;
-    } finally { state.saving=false; submit.disabled=false; }
+    } finally { state.saving=false; submit.disabled=false; submit.textContent="Guardar"; }
   });
   form.querySelector("input")?.focus();
 }
 function confirmDelete() {
-  if (!active() || state.saving) return;
+  if (!canDelete(active()) || state.saving) return;
   const module=config(), record=active();
   startPanel("Eliminar " + module.singular);
   panel.append(element("p","¿Eliminar a "+module.title(record)+"? Esta acción no se puede deshacer."));
@@ -297,13 +447,14 @@ function confirmDelete() {
   const error=element("p","","error"); error.setAttribute("role","alert");
   const submit=button("Eliminar",async ()=>{
     if (state.saving) return;
-    state.saving=true; submit.disabled=true;
+    state.saving=true; submit.disabled=true; submit.textContent="Eliminando…";
     try {
       await request(module.endpoint+record.id+"/","DELETE");
       state.saving=false;
       await openModule(state.module,null,state.index);
+      announce("Registro eliminado: " + module.title(record) + ".");
     } catch (err) {error.textContent=err.message;}
-    finally {state.saving=false; submit.disabled=false;}
+    finally {state.saving=false; submit.disabled=false; submit.textContent="Eliminar";}
   },"primary");
   actions.append(button("Cancelar",()=>closePanel()),submit); panel.append(actions,error);
 }
@@ -333,9 +484,10 @@ $("copy").onclick=async ()=>{
   try {await navigator.clipboard.writeText(String(id)); $("caption").textContent="ID copiado · "+id;}
   catch {startPanel("Copiar ID"); panel.append(element("p",String(id)));}
 };
+panel.addEventListener("cancel",event=>{event.preventDefault();closePanel();});
 document.addEventListener("keydown",event=>{
   if (event.altKey || event.ctrlKey || event.metaKey || state.saving) return;
-  if (event.key==="Escape") {closePanel(); return;}
+  if (event.key==="Escape" && panel.open) {event.preventDefault();closePanel(); return;}
   if (event.target.closest("input,textarea,select,form") || !panel.hidden) return;
   const actions={ArrowLeft:()=>select(state.index-1),ArrowRight:()=>select(state.index+1),
     n:()=>showForm(false),e:()=>showForm(true),Delete:confirmDelete};
@@ -343,8 +495,7 @@ document.addEventListener("keydown",event=>{
   const action=actions[event.key.length===1 ? event.key.toLowerCase() : event.key];
   if (action) {event.preventDefault();action();}
 });
-window.addEventListener("resize",scaleStage);
-scaleStage();
+window.addEventListener("resize",resizeStage);
 stage.classList.add("enter");
 setTimeout(()=>stage.classList.remove("enter"),1180);
 openModule("people");

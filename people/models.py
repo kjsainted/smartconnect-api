@@ -1,13 +1,22 @@
+from django.conf import settings
+from django.core.validators import RegexValidator
 from django.db import models
 
 
 class Person(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+                                related_name="person", null=True, blank=True)
     first_name = models.CharField("nombre", max_length=100)
     last_name = models.CharField("apellido", max_length=100)
     email = models.EmailField("correo", unique=True)
-    phone = models.CharField("teléfono", max_length=20, blank=True)
+    phone = models.CharField("teléfono", max_length=20, blank=True, validators=[
+        RegexValidator(r"\A[0-9]+\Z", "Ingresa solo dígitos del 0 al 9.")
+    ])
+    previous_phone = models.CharField("teléfono anterior", max_length=20, blank=True, editable=False)
 
     class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(phone__regex=r"\A[0-9]*\Z"),
+                                              name="person_phone_digits")]
         verbose_name = "persona"
         verbose_name_plural = "personas"
 

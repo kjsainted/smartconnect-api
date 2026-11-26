@@ -1,4 +1,4 @@
-import {figures} from "./figures.js";
+import {figures} from "./figures.js?v=avance2-ascii-2";
 
 // Cada módulo tiene un mosaico de caracteres. El contorno de Personas procede de la referencia del proyecto.
 const motifs = {

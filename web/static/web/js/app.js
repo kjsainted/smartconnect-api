@@ -277,6 +277,24 @@ async function showOwner(owner, home) {
   }
 }
 
+function addAccessAttempt(point) {
+  const result = element("p");
+  result.setAttribute("role", "status");
+  const attempt = button("Intentar acceso", async () => {
+    attempt.disabled = true;
+    result.textContent = "Registrando intento…";
+    try {
+      const row = await request("/api/intentos-acceso/", "POST", {acceso: point.id});
+      result.textContent = "Acceso " + row.resultado + ". " + row.motivo + " Intento n.º " + row.id + ".";
+    } catch (error) {
+      result.textContent = error.message;
+    } finally {
+      attempt.disabled = false;
+    }
+  }, "pill");
+  panel.append(attempt, result);
+}
+
 async function showDetail() {
   if (!active() || state.saving) return;
   const module=config(), id=active().id, rev=startPanel("Detalle de " + module.singular);
@@ -291,6 +309,7 @@ async function showDetail() {
       rows.splice(2, 0, ["Tu participación", roles.join(" · ") || "Personal de gestión"]);
     }
     panel.append(detailList(rows));
+    if (state.module === "accessPoints") addAccessAttempt(record);
     if (state.module === "housing" && canAssign(record)) panel.append(button("Asignar persona",()=>showAssignment(record),"pill"));
     if (canEdit(record)) panel.append(button("Editar",()=>showForm(true),"pill"));
   } catch (err) { if (rev === panelRevision) { loading.remove(); panelError(err); } }

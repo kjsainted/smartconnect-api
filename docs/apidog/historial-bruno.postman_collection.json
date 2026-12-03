@@ -1,0 +1,87 @@
+{
+  "info": {
+    "name": "SmartConnect · Historial de Bruno",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "clave_demo",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Inicio de sesión e historial",
+      "item": [
+        {
+          "name": "JWT de bruno",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/token/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"bruno.demo\",\"password\":\"{{clave_demo}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set(\"jwt_bruno\", pm.response.json().access);"
+                ]
+              }
+            }
+          ],
+          "id": "5",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Consultar historial de Bruno",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_bruno}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Historial paginado\", () => pm.expect(pm.response.json().results).to.be.an(\"array\"));",
+                  "console.log(\"Intentos visibles: \" + pm.response.json().count);"
+                ]
+              }
+            }
+          ],
+          "id": "27",
+          "metaInfo": {
+            "type": "http"
+          }
+        }
+      ]
+    }
+  ],
+  "apidogCli": "1.1"
+}

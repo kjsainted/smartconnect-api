@@ -1,0 +1,189 @@
+{
+  "info": {
+    "name": "SmartConnect · Intento en Portón norte",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "clave_demo",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Intento de Lía y consulta de Bruno",
+      "item": [
+        {
+          "name": "JWT de lia",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/token/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"lia.demo\",\"password\":\"{{clave_demo}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set(\"jwt_lia\", pm.response.json().access);"
+                ]
+              }
+            }
+          ],
+          "id": "2",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "JWT de bruno",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/token/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"bruno.demo\",\"password\":\"{{clave_demo}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set(\"jwt_bruno\", pm.response.json().access);"
+                ]
+              }
+            }
+          ],
+          "id": "5",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Resolver accesos de prueba",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/puntos-acceso/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_bruno}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const gate=pm.response.json().find(p => p.name.startsWith(\"Portón norte\") && p.kind === \"GATE\");",
+                  "pm.environment.set(\"norte\",gate.id);"
+                ]
+              }
+            }
+          ],
+          "id": "7",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Residente autorizada",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_lia}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{norte}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"permitido\", () => { const a = pm.response.json(); pm.expect(a.resultado).to.eql('permitido'); pm.expect(a.motivo).to.be.ok; pm.expect(Date.parse(a.fecha)).to.be.a('number'); });",
+                  "pm.environment.set(\"id_permitido\", pm.response.json().id);",
+                  "pm.environment.set(\"persona_lia\", pm.response.json().persona);"
+                ]
+              }
+            }
+          ],
+          "id": "9",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Comprobar registro permitido",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/intentos-acceso/{{id_permitido}}/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_bruno}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Registro persistido\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get('id_permitido'))); });",
+                  "const a = pm.response.json(); console.log(JSON.stringify({id:a.id, acceso:a.acceso, fecha:a.fecha, resultado:a.resultado, motivo:a.motivo}));"
+                ]
+              }
+            }
+          ],
+          "id": "13",
+          "metaInfo": {
+            "type": "http"
+          }
+        }
+      ]
+    }
+  ],
+  "apidogCli": "1.1"
+}

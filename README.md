@@ -109,6 +109,10 @@ La primera entrega documenta las altas, consultas, modificaciones y bajas de per
 
 ### Avance 3
 
+Desde la interfaz web, inicia sesión y abre **Puntos de acceso → Ver ficha → Intentar acceso**. Cada pulsación registra un intento y muestra el resultado, el motivo y el ID para localizarlo en el historial.
+
+Para una demostración breve en Apidog, importa [Inicio de sesión e historial de Bruno](docs/apidog/historial-bruno.postman_collection.json) o [Intento de Lía y verificación con Bruno](docs/apidog/intento-lia.postman_collection.json). Configura `base_url` y `clave_demo` como variables locales y ejecuta las peticiones en orden. El login guarda el token para las peticiones siguientes.
+
 Importa [la colección del avance 3](docs/apidog/avance-3.postman_collection.json) y ejecuta en orden la carpeta **Pruebas obligatorias**. Define en el entorno local `base_url` y `clave_demo`. La colección inicia sesión, identifica los puntos por sus nombres y genera los intentos necesarios para demostrar dos páginas. La salida de [Apidog CLI](docs/apidog/ejecucion-avance-3.txt) incluye las comprobaciones de los cinco casos de la rúbrica. Para repetir desde PowerShell, con Django en ejecución y Apidog CLI instalado:
 
 ```powershell

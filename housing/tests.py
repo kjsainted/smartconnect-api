@@ -18,7 +18,7 @@ class MembershipTests(APITestCase):
 
     def test_seed_is_idempotent_and_crosses_sites(self):
         call_command("seed_demo", stdout=StringIO())
-        self.assertEqual([model.objects.count() for model in (Person, Site, Dwelling, DwellingMembership)], [6, 2, 4, 8])
+        self.assertEqual([model.objects.count() for model in (Person, Site, Dwelling, DwellingMembership)], [100, 100, 100, 104])
         links = Person.objects.get(email="demo1@example.com").dwelling_links
         self.assertTrue(links.filter(dwelling__site__name="Parque Norte", role="ADMIN_OWNER").exists())
         self.assertTrue(links.filter(dwelling__site__name="Patio Sur", role="TENANT").exists())

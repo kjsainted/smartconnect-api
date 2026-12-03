@@ -31,7 +31,7 @@ class SiteSerializer(serializers.ModelSerializer):
 class AccessPointSerializer(serializers.ModelSerializer):
     class Meta:
         model = AccessPoint
-        fields = ("id", "site", "dwelling", "name", "kind")
+        fields = ("id", "site", "dwelling", "name", "kind", "enabled")
 
     def validate(self, attrs):
         dwelling = attrs.get("dwelling", getattr(self.instance, "dwelling", None))
@@ -111,3 +111,8 @@ class DwellingSerializer(serializers.ModelSerializer):
             self.replace_owners(instance, owner_ids)
         return instance
 
+
+
+class AuthorizationSerializer(serializers.Serializer):
+    persona = serializers.PrimaryKeyRelatedField(queryset=Person.objects.all())
+    activa = serializers.BooleanField(required=True)

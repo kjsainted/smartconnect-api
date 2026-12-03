@@ -138,7 +138,7 @@ class AvanceDosTests(APITestCase):
         call_command("seed_demo", cuentas=True, stdout=StringIO())
         user.refresh_from_db()
         self.assertEqual(user.password, old_hash)
-        self.assertEqual((Site.objects.count(), AccessPoint.objects.count()), (2, 3))
+        self.assertEqual((Site.objects.count(), AccessPoint.objects.count()), (100, 100))
         self.assertRedirects(self.client.get("/"), "/ingresar/?next=/")
         self.assertRedirects(self.client.post("/ingresar/", {"username": user.username, "password": self.password}), "/")
         self.assertEqual(self.client.get("/api/viviendas/").status_code, 200)

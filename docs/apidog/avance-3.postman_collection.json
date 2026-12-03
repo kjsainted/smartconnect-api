@@ -1,0 +1,1095 @@
+{
+  "info": {
+    "name": "SmartConnect · Accesos e historial",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "clave_demo",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Pruebas obligatorias",
+      "item": [
+        {
+          "name": "Intento sin token",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":1}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "id": "1",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "JWT de lia",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/token/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"lia.demo\",\"password\":\"{{clave_demo}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set(\"jwt_lia\", pm.response.json().access);"
+                ]
+              }
+            }
+          ],
+          "id": "2",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "JWT de luz",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/token/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"luz.demo\",\"password\":\"{{clave_demo}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set(\"jwt_luz\", pm.response.json().access);"
+                ]
+              }
+            }
+          ],
+          "id": "3",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "JWT de teo",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/token/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"teo.demo\",\"password\":\"{{clave_demo}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set(\"jwt_teo\", pm.response.json().access);"
+                ]
+              }
+            }
+          ],
+          "id": "4",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "JWT de bruno",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/token/",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"bruno.demo\",\"password\":\"{{clave_demo}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set(\"jwt_bruno\", pm.response.json().access);"
+                ]
+              }
+            }
+          ],
+          "id": "5",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Identificar puntos por nombre y terreno",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/terrenos/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_bruno}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set(\"externo\", pm.response.json().find(t => t.name === 'Terreno demo 004').id);"
+                ]
+              }
+            }
+          ],
+          "id": "6",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Resolver accesos de prueba",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/puntos-acceso/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_bruno}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set(\"norte\", pm.response.json().find(p => p.name === 'Portón norte').id);",
+                  "pm.environment.set(\"puerta\", pm.response.json().find(p => p.name === 'Puerta A-101').id);",
+                  "pm.environment.set(\"otro\", pm.response.json().find(p => p.site == pm.environment.get('externo')).id);"
+                ]
+              }
+            }
+          ],
+          "id": "7",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Luz trabaja sin vivienda",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/viviendas/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_luz}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Sin vivienda\", () => { pm.expect(pm.response.json()).to.eql([]); });"
+                ]
+              }
+            }
+          ],
+          "id": "8",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Residente autorizada",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_lia}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{norte}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"permitido\", () => { const a = pm.response.json(); pm.expect(a.resultado).to.eql('permitido'); pm.expect(a.motivo).to.be.ok; pm.expect(Date.parse(a.fecha)).to.be.a('number'); });",
+                  "pm.environment.set(\"id_permitido\", pm.response.json().id);",
+                  "pm.environment.set(\"persona_lia\", pm.response.json().persona);"
+                ]
+              }
+            }
+          ],
+          "id": "9",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Misma residente, puerta sin permiso",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_lia}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{puerta}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"denegado\", () => { const a = pm.response.json(); pm.expect(a.resultado).to.eql('denegado'); pm.expect(a.motivo).to.be.ok; pm.expect(Date.parse(a.fecha)).to.be.a('number'); });",
+                  "pm.environment.set(\"id_denegado\", pm.response.json().id);",
+                  "pm.environment.set(\"persona_lia\", pm.response.json().persona);"
+                ]
+              }
+            }
+          ],
+          "id": "10",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Trabajadora autorizada",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_luz}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{norte}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"permitido\", () => { const a = pm.response.json(); pm.expect(a.resultado).to.eql('permitido'); pm.expect(a.motivo).to.be.ok; pm.expect(Date.parse(a.fecha)).to.be.a('number'); });",
+                  "pm.environment.set(\"id_trabajo\", pm.response.json().id);",
+                  "pm.environment.set(\"persona_luz\", pm.response.json().persona);"
+                ]
+              }
+            }
+          ],
+          "id": "11",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Intento en terreno externo",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_luz}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{otro}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"denegado\", () => { const a = pm.response.json(); pm.expect(a.resultado).to.eql('denegado'); pm.expect(a.motivo).to.be.ok; pm.expect(Date.parse(a.fecha)).to.be.a('number'); });",
+                  "pm.environment.set(\"id_externo\", pm.response.json().id);",
+                  "pm.environment.set(\"persona_luz\", pm.response.json().persona);"
+                ]
+              }
+            }
+          ],
+          "id": "12",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Comprobar registro permitido",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/intentos-acceso/{{id_permitido}}/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_lia}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Registro persistido\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get('id_permitido'))); });"
+                ]
+              }
+            }
+          ],
+          "id": "13",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Comprobar registro denegado",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/intentos-acceso/{{id_denegado}}/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_lia}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Registro persistido\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get('id_denegado'))); });"
+                ]
+              }
+            }
+          ],
+          "id": "14",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Comprobar registro trabajo",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/intentos-acceso/{{id_trabajo}}/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_luz}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Registro persistido\", () => { pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get('id_trabajo'))); });"
+                ]
+              }
+            }
+          ],
+          "id": "15",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Teo sin autorización · intento 1",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_teo}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{norte}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"denegado\", () => { const a = pm.response.json(); pm.expect(a.resultado).to.eql('denegado'); pm.expect(a.motivo).to.be.ok; pm.expect(Date.parse(a.fecha)).to.be.a('number'); });",
+                  "pm.environment.set(\"id_teo\", pm.response.json().id);",
+                  "pm.environment.set(\"persona_teo\", pm.response.json().persona);"
+                ]
+              }
+            }
+          ],
+          "id": "16",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Teo sin autorización · intento 2",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_teo}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{norte}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"denegado\", () => { const a = pm.response.json(); pm.expect(a.resultado).to.eql('denegado'); pm.expect(a.motivo).to.be.ok; pm.expect(Date.parse(a.fecha)).to.be.a('number'); });",
+                  "pm.environment.set(\"id_teo\", pm.response.json().id);",
+                  "pm.environment.set(\"persona_teo\", pm.response.json().persona);"
+                ]
+              }
+            }
+          ],
+          "id": "17",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Teo sin autorización · intento 3",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_teo}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{norte}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"denegado\", () => { const a = pm.response.json(); pm.expect(a.resultado).to.eql('denegado'); pm.expect(a.motivo).to.be.ok; pm.expect(Date.parse(a.fecha)).to.be.a('number'); });",
+                  "pm.environment.set(\"id_teo\", pm.response.json().id);",
+                  "pm.environment.set(\"persona_teo\", pm.response.json().persona);"
+                ]
+              }
+            }
+          ],
+          "id": "18",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Teo sin autorización · intento 4",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_teo}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{norte}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"denegado\", () => { const a = pm.response.json(); pm.expect(a.resultado).to.eql('denegado'); pm.expect(a.motivo).to.be.ok; pm.expect(Date.parse(a.fecha)).to.be.a('number'); });",
+                  "pm.environment.set(\"id_teo\", pm.response.json().id);",
+                  "pm.environment.set(\"persona_teo\", pm.response.json().persona);"
+                ]
+              }
+            }
+          ],
+          "id": "19",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Teo sin autorización · intento 5",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_teo}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{norte}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"denegado\", () => { const a = pm.response.json(); pm.expect(a.resultado).to.eql('denegado'); pm.expect(a.motivo).to.be.ok; pm.expect(Date.parse(a.fecha)).to.be.a('number'); });",
+                  "pm.environment.set(\"id_teo\", pm.response.json().id);",
+                  "pm.environment.set(\"persona_teo\", pm.response.json().persona);"
+                ]
+              }
+            }
+          ],
+          "id": "20",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Teo sin autorización · intento 6",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_teo}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{norte}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"denegado\", () => { const a = pm.response.json(); pm.expect(a.resultado).to.eql('denegado'); pm.expect(a.motivo).to.be.ok; pm.expect(Date.parse(a.fecha)).to.be.a('number'); });",
+                  "pm.environment.set(\"id_teo\", pm.response.json().id);",
+                  "pm.environment.set(\"persona_teo\", pm.response.json().persona);"
+                ]
+              }
+            }
+          ],
+          "id": "21",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Teo sin autorización · intento 7",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_teo}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{norte}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"denegado\", () => { const a = pm.response.json(); pm.expect(a.resultado).to.eql('denegado'); pm.expect(a.motivo).to.be.ok; pm.expect(Date.parse(a.fecha)).to.be.a('number'); });",
+                  "pm.environment.set(\"id_teo\", pm.response.json().id);",
+                  "pm.environment.set(\"persona_teo\", pm.response.json().persona);"
+                ]
+              }
+            }
+          ],
+          "id": "22",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Teo sin autorización · intento 8",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_teo}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{norte}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"denegado\", () => { const a = pm.response.json(); pm.expect(a.resultado).to.eql('denegado'); pm.expect(a.motivo).to.be.ok; pm.expect(Date.parse(a.fecha)).to.be.a('number'); });",
+                  "pm.environment.set(\"id_teo\", pm.response.json().id);",
+                  "pm.environment.set(\"persona_teo\", pm.response.json().persona);"
+                ]
+              }
+            }
+          ],
+          "id": "23",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Teo sin autorización · intento 9",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_teo}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{norte}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"denegado\", () => { const a = pm.response.json(); pm.expect(a.resultado).to.eql('denegado'); pm.expect(a.motivo).to.be.ok; pm.expect(Date.parse(a.fecha)).to.be.a('number'); });",
+                  "pm.environment.set(\"id_teo\", pm.response.json().id);",
+                  "pm.environment.set(\"persona_teo\", pm.response.json().persona);"
+                ]
+              }
+            }
+          ],
+          "id": "24",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Teo sin autorización · intento 10",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_teo}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{norte}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"denegado\", () => { const a = pm.response.json(); pm.expect(a.resultado).to.eql('denegado'); pm.expect(a.motivo).to.be.ok; pm.expect(Date.parse(a.fecha)).to.be.a('number'); });",
+                  "pm.environment.set(\"id_teo\", pm.response.json().id);",
+                  "pm.environment.set(\"persona_teo\", pm.response.json().persona);"
+                ]
+              }
+            }
+          ],
+          "id": "25",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Teo sin autorización · intento 11",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_teo}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"acceso\":{{norte}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"denegado\", () => { const a = pm.response.json(); pm.expect(a.resultado).to.eql('denegado'); pm.expect(a.motivo).to.be.ok; pm.expect(Date.parse(a.fecha)).to.be.a('number'); });",
+                  "pm.environment.set(\"id_teo\", pm.response.json().id);",
+                  "pm.environment.set(\"persona_teo\", pm.response.json().persona);"
+                ]
+              }
+            }
+          ],
+          "id": "26",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Historial propio de Lía",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/intentos-acceso/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_lia}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Solo Lía\", () => { const rows=pm.response.json().results; pm.expect(rows.length).to.be.above(0); rows.forEach(a => pm.expect(a.persona).to.eql(Number(pm.environment.get('persona_lia')))); });"
+                ]
+              }
+            }
+          ],
+          "id": "27",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Filtro ajeno de propietaria administradora",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/intentos-acceso/?persona={{persona_luz}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_lia}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ningún intento ajeno\", () => { pm.expect(pm.response.json().count).to.eql(0); });"
+                ]
+              }
+            }
+          ],
+          "id": "28",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Bruno fuera de su territorio",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/intentos-acceso/{{id_externo}}/",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_bruno}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "id": "29",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Administrador · filtros y página 1",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/intentos-acceso/?persona={{persona_teo}}&acceso={{norte}}&resultado=denegado&desde=2000-01-01&hasta=2099-12-31&page=1",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_bruno}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Filtros y orden\", () => { const d=pm.response.json(); pm.expect(d.count).to.be.at.least(11); pm.expect(d.results.length).to.be.equal(10); d.results.forEach((a,index,rows) => { pm.expect(a.persona).to.eql(Number(pm.environment.get('persona_teo'))); pm.expect(a.acceso).to.eql(Number(pm.environment.get('norte'))); pm.expect(a.resultado).to.eql('denegado'); if(index) pm.expect(rows[index-1].id).to.be.above(a.id); }); });",
+                  "pm.environment.set(\"fin_pagina\", pm.response.json().results[9].id);"
+                ]
+              }
+            }
+          ],
+          "id": "30",
+          "metaInfo": {
+            "type": "http"
+          }
+        },
+        {
+          "name": "Administrador · filtros y página 2",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/intentos-acceso/?persona={{persona_teo}}&acceso={{norte}}&resultado=denegado&desde=2000-01-01&hasta=2099-12-31&page=2",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_bruno}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Filtros y orden\", () => { const d=pm.response.json(); pm.expect(d.count).to.be.at.least(11); pm.expect(d.results.length).to.be.above(0); d.results.forEach((a,index,rows) => { pm.expect(a.persona).to.eql(Number(pm.environment.get('persona_teo'))); pm.expect(a.acceso).to.eql(Number(pm.environment.get('norte'))); pm.expect(a.resultado).to.eql('denegado'); if(index) pm.expect(rows[index-1].id).to.be.above(a.id); }); });",
+                  "pm.test(\"Continúa la página anterior\", () => { pm.expect(pm.response.json().results[0].id).to.be.below(Number(pm.environment.get('fin_pagina'))); });"
+                ]
+              }
+            }
+          ],
+          "id": "31",
+          "metaInfo": {
+            "type": "http"
+          }
+        }
+      ]
+    }
+  ],
+  "apidogCli": "1.1"
+}

@@ -36,6 +36,8 @@ class Dwelling(models.Model):
 
 
 class AccessPoint(models.Model):
+    enabled = models.BooleanField("habilitado", default=True)
+
     class Kind(models.TextChoices):
         GATE = "GATE", "Portón"
         DOOR = "DOOR", "Puerta"
@@ -75,3 +77,36 @@ class DwellingMembership(models.Model):
 
 OWNER_ROLES = (DwellingMembership.Role.ADMIN_OWNER, DwellingMembership.Role.OWNER)
 
+
+class SiteWorker(models.Model):
+    person = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="jobs")
+    site = models.ForeignKey(Site, on_delete=models.CASCADE, related_name="workers")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["person", "site"], name="unique_site_worker")]
+
+
+class AccessAuthorization(models.Model):
+    person = models.ForeignKey(Person, on_delete=models.CASCADE, related_name="access_grants")
+    access = models.ForeignKey(AccessPoint, on_delete=models.CASCADE, related_name="grants")
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["person", "access"], name="unique_access_grant")]
+
+
+class AccessAttempt(models.Model):
+    class Result(models.TextChoices):
+        ALLOWED = "permitido", "Permitido"
+        DENIED = "denegado", "Denegado"
+
+    persona = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="attempts")
+    acceso = models.ForeignKey(AccessPoint, on_delete=models.PROTECT, related_name="attempts")
+    # Conserva la jurisdicción histórica si se reubica el punto.
+    site = models.ForeignKey(Site, on_delete=models.PROTECT, related_name="attempts")
+    fecha = models.DateTimeField(auto_now_add=True)
+    resultado = models.CharField(max_length=9, choices=Result.choices)
+    motivo = models.CharField(max_length=100)
+
+    class Meta:
+        ordering = ["-fecha", "-id"]

@@ -5,12 +5,12 @@ from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from housing.models import AccessPoint, Dwelling, DwellingMembership, Site
+from housing.models import AccessPoint, Dwelling, DwellingMembership, Site, AccessAuthorization, SiteWorker
 from people.models import Person
 
 
 class Command(BaseCommand):
-    help = "Carga la muestra ficticia de dos terrenos y sus vínculos residenciales."
+    help = "Carga 100 personas, terrenos, viviendas y puntos para el laboratorio."
 
     def add_arguments(self, parser):
         parser.add_argument("--cuentas", action="store_true", help="Prepara las cuentas del laboratorio local.")
@@ -48,8 +48,34 @@ class Command(BaseCommand):
             (north, "Puerta A-101", "DOOR", Dwelling.objects.get(reference="A-101")),
         ]:
             AccessPoint.objects.get_or_create(site=site, name=name, defaults={"kind": kind, "dwelling": dwelling})
+        for number in range(7, 101):
+            person, _ = Person.objects.get_or_create(
+                email=f"demo{number}@example.com",
+                defaults={"first_name": "Vecino", "last_name": f"Demo {number:03d}"},
+            )
+            people.append(person)
+
+        for number in range(3, 101):
+            owner = people[6 + (number - 3) % 94]
+            site, _ = Site.objects.get_or_create(
+                name=f"Terreno demo {number:03d}", defaults={"administrator": owner}
+            )
+            if number >= 5:
+                home, _ = Dwelling.objects.get_or_create(
+                    reference=f"DEMO-{number:03d}",
+                    defaults={"site": site, "kind": Dwelling.Kind.HOUSE, "description": f"Casa demo {number:03d}"},
+                )
+                DwellingMembership.objects.get_or_create(person=owner, dwelling=home, defaults={"role": role.OWNER})
+            if number >= 4:
+                AccessPoint.objects.get_or_create(site=site, name="Portón común", defaults={"kind": "GATE"})
+
+        gate = AccessPoint.objects.get(site=north, name="Portón norte")
+        SiteWorker.objects.get_or_create(site=north, person=people[5])
+        for person in (people[0], people[5]):
+            AccessAuthorization.objects.get_or_create(access=gate, person=person)
         if options["cuentas"]:
-            for username, person, staff in [("lia.demo", people[0], False), ("bruno.demo", people[1], True)]:
+            for username, person, staff in [("lia.demo", people[0], False), ("bruno.demo", people[1], True),
+                                            ("luz.demo", people[5], False), ("teo.demo", people[4], False)]:
                 if person.user_id and person.user.username == username:
                     continue
                 if person.user_id or get_user_model().objects.filter(username=username).exists():

@@ -1,0 +1,168 @@
+apidog
+
+SmartConnect · Accesos e historial
+
+□ Pruebas obligatorias
+└ Intento sin token
+  POST http://127.0.0.1:49731/api/intentos-acceso/ [401 Unauthorized, 434B, 42.00ms]
+  √  HTTP 401
+
+└ JWT de lia
+  POST http://127.0.0.1:49731/api/token/ [200 OK, 786B, 693.00ms]
+  √  HTTP 200
+
+└ JWT de luz
+  POST http://127.0.0.1:49731/api/token/ [200 OK, 786B, 630.00ms]
+  √  HTTP 200
+
+└ JWT de teo
+  POST http://127.0.0.1:49731/api/token/ [200 OK, 786B, 663.00ms]
+  √  HTTP 200
+
+└ JWT de bruno
+  POST http://127.0.0.1:49731/api/token/ [200 OK, 786B, 685.00ms]
+  √  HTTP 200
+
+└ Identificar puntos por nombre y terreno
+  GET http://127.0.0.1:49731/api/terrenos/ [200 OK, 5.65KB, 8.00ms]
+  √  HTTP 200
+
+└ Resolver accesos de prueba
+  GET http://127.0.0.1:49731/api/puntos-acceso/ [200 OK, 8.97KB, 11.00ms]
+  √  HTTP 200
+
+└ Luz trabaja sin vivienda
+  GET http://127.0.0.1:49731/api/viviendas/ [200 OK, 308B, 8.00ms]
+  √  HTTP 200
+  √  Sin vivienda
+
+└ Residente autorizada
+  POST http://127.0.0.1:49731/api/intentos-acceso/ [201 Created, 457B, 12.00ms]
+  √  HTTP 201
+  √  permitido
+
+└ Misma residente, puerta sin permiso
+  POST http://127.0.0.1:49731/api/intentos-acceso/ [201 Created, 460B, 16.00ms]
+  √  HTTP 201
+  √  denegado
+
+└ Trabajadora autorizada
+  POST http://127.0.0.1:49731/api/intentos-acceso/ [201 Created, 457B, 15.00ms]
+  √  HTTP 201
+  √  permitido
+
+└ Intento en terreno externo
+  POST http://127.0.0.1:49731/api/intentos-acceso/ [201 Created, 460B, 12.00ms]
+  √  HTTP 201
+  √  denegado
+
+└ Comprobar registro permitido
+  GET http://127.0.0.1:49731/api/intentos-acceso/16/ [200 OK, 446B, 8.00ms]
+  √  HTTP 200
+  √  Registro persistido
+
+└ Comprobar registro denegado
+  GET http://127.0.0.1:49731/api/intentos-acceso/17/ [200 OK, 449B, 8.00ms]
+  √  HTTP 200
+  √  Registro persistido
+
+└ Comprobar registro trabajo
+  GET http://127.0.0.1:49731/api/intentos-acceso/18/ [200 OK, 446B, 9.00ms]
+  √  HTTP 200
+  √  Registro persistido
+
+└ Teo sin autorización · intento 1
+  POST http://127.0.0.1:49731/api/intentos-acceso/ [201 Created, 460B, 15.00ms]
+  √  HTTP 201
+  √  denegado
+
+└ Teo sin autorización · intento 2
+  POST http://127.0.0.1:49731/api/intentos-acceso/ [201 Created, 460B, 12.00ms]
+  √  HTTP 201
+  √  denegado
+
+└ Teo sin autorización · intento 3
+  POST http://127.0.0.1:49731/api/intentos-acceso/ [201 Created, 460B, 14.00ms]
+  √  HTTP 201
+  √  denegado
+
+└ Teo sin autorización · intento 4
+  POST http://127.0.0.1:49731/api/intentos-acceso/ [201 Created, 460B, 13.00ms]
+  √  HTTP 201
+  √  denegado
+
+└ Teo sin autorización · intento 5
+  POST http://127.0.0.1:49731/api/intentos-acceso/ [201 Created, 460B, 15.00ms]
+  √  HTTP 201
+  √  denegado
+
+└ Teo sin autorización · intento 6
+  POST http://127.0.0.1:49731/api/intentos-acceso/ [201 Created, 460B, 12.00ms]
+  √  HTTP 201
+  √  denegado
+
+└ Teo sin autorización · intento 7
+  POST http://127.0.0.1:49731/api/intentos-acceso/ [201 Created, 460B, 14.00ms]
+  √  HTTP 201
+  √  denegado
+
+└ Teo sin autorización · intento 8
+  POST http://127.0.0.1:49731/api/intentos-acceso/ [201 Created, 460B, 13.00ms]
+  √  HTTP 201
+  √  denegado
+
+└ Teo sin autorización · intento 9
+  POST http://127.0.0.1:49731/api/intentos-acceso/ [201 Created, 460B, 14.00ms]
+  √  HTTP 201
+  √  denegado
+
+└ Teo sin autorización · intento 10
+  POST http://127.0.0.1:49731/api/intentos-acceso/ [201 Created, 460B, 14.00ms]
+  √  HTTP 201
+  √  denegado
+
+└ Teo sin autorización · intento 11
+  POST http://127.0.0.1:49731/api/intentos-acceso/ [201 Created, 460B, 13.00ms]
+  √  HTTP 201
+  √  denegado
+
+└ Historial propio de Lía
+  GET http://127.0.0.1:49731/api/intentos-acceso/ [200 OK, 943B, 10.00ms]
+  √  HTTP 200
+  √  Solo Lía
+
+└ Filtro ajeno de propietaria administradora
+  GET http://127.0.0.1:49731/api/intentos-acceso/?persona=6 [200 OK, 359B, 7.00ms]
+  √  HTTP 200
+  √  Ningún intento ajeno
+
+└ Bruno fuera de su territorio
+  GET http://127.0.0.1:49731/api/intentos-acceso/19/ [403 Forbidden, 358B, 10.00ms]
+  √  HTTP 403
+
+└ Administrador · filtros y página 1
+  GET http://127.0.0.1:49731/api/intentos-acceso/?persona=5&acceso=1&resultado=denegado&desde=2000-01-01&hasta=2099-12-31&page=1 [200 OK, 1.92KB, 10.00ms]
+  √  HTTP 200
+  √  Filtros y orden
+
+└ Administrador · filtros y página 2
+  GET http://127.0.0.1:49731/api/intentos-acceso/?persona=5&acceso=1&resultado=denegado&desde=2000-01-01&hasta=2099-12-31&page=2 [200 OK, 2.02KB, 9.00ms]
+  √  HTTP 200
+  √  Filtros y orden
+  √  Continúa la página anterior
+
+┌─────────────────────────┬──────────────────────────┬───────────────────────┐
+│                         │                 Executed │                Failed │
+├─────────────────────────┼──────────────────────────┼───────────────────────┤
+│              Iterations │                        1 │                     0 │
+├─────────────────────────┼──────────────────────────┼───────────────────────┤
+│           Http Requests │                       31 │                     0 │
+├─────────────────────────┼──────────────────────────┼───────────────────────┤
+│              Assertions │                       55 │                     0 │
+├─────────────────────────┴──────────────────────────┴───────────────────────┤
+│ Duration: 6.54s                                                            │
+├────────────────────────────────────────────────────────────────────────────┤
+│ Total Response Size: 22.62KB (approx)                                      │
+├────────────────────────────────────────────────────────────────────────────┤
+│ Average Request Time: 42.14ms [min: 7.00ms, max: 693.00ms, s.d.: 147.40ms] │
+└────────────────────────────────────────────────────────────────────────────┘

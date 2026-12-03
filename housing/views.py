@@ -10,7 +10,7 @@ from config.viewsets import ScopedViewSet
 from people.models import Person
 from .models import AccessPoint, Dwelling, DwellingMembership, Site
 from .serializers import (
-    AccessPointSerializer, AssignmentSerializer, DwellingSerializer, MembershipSerializer, SiteSerializer,
+    AccessPointSerializer, AuthorizationSerializer, AssignmentSerializer, DwellingSerializer, MembershipSerializer, SiteSerializer,
 )
 
 
@@ -106,7 +106,7 @@ class AccessPointViewSet(ScopedViewSet):
         user = self.request.user
         allowed = Q(site__administrator__user=user)
         if not write:
-            allowed |= Q(dwelling__memberships__person__user=user) | Q(
+            allowed |= Q(grants__person__user=user, grants__active=True) | Q(dwelling__memberships__person__user=user) | Q(
                 dwelling__isnull=True, site__dwellings__memberships__person__user=user
             )
         return queryset.filter(allowed)
@@ -121,5 +121,21 @@ class AccessPointViewSet(ScopedViewSet):
         serializer.save()
 
     def perform_update(self, serializer):
-        self.require_destination(serializer.validated_data.get("site", serializer.instance.site))
+        site = serializer.validated_data.get("site", serializer.instance.site)
+        self.require_destination(site)
+        if site.pk != serializer.instance.site_id:
+            serializer.instance.grants.update(active=False)
         serializer.save()
+
+    @action(detail=True, methods=["put"], url_path="autorizaciones")
+    @transaction.atomic
+    def authorization(self, request, pk=None):
+        point = self.get_object()
+        self.require_destination(point.site)
+        form = AuthorizationSerializer(data=request.data)
+        form.is_valid(raise_exception=True)
+        grant, created = point.grants.update_or_create(
+            person=form.validated_data["persona"], defaults={"active": form.validated_data["activa"]}
+        )
+        return Response({"acceso": point.pk, "persona": grant.person_id, "activa": grant.active},
+                        status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)

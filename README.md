@@ -1,10 +1,36 @@
-# SmartConnect · Tercer avance
+# SmartConnect
 
-API Django REST para gestionar personas, terrenos, viviendas y puntos de acceso. Permite asignar personas a viviendas, decidir intentos de acceso con autorizaciones individuales y consultar su historial. La API identifica al solicitante con JWT y comprueba su autoridad sobre la vivienda elegida.
+SmartConnect permite administrar terrenos y viviendas, decidir quién puede entrar por cada puerta o portón y consultar los intentos de acceso. El proyecto se construyó en tres avances con Django, una interfaz web y una API REST.
 
-## Ejecutar en Windows con Python 3.12
+## Avance 1 · Personas y viviendas
 
-Clona el repositorio, selecciona la rama `avance-3/semillas-accesos-historial` y abre PowerShell en la carpeta que contiene `manage.py`. Estos comandos preparan SQLite y crean cuatro cuentas ficticias para la revisión local. Elige una contraseña de laboratorio al ejecutar `Read-Host`.
+La primera entrega permitió registrar, consultar, editar y eliminar personas y viviendas desde la interfaz web y la API. Cada vivienda pertenece a un terreno. Una **participación** vincula a una persona con una vivienda y guarda el rol que cumple allí. Así, una vivienda puede tener varios propietarios y una persona puede participar en varias viviendas.
+
+Por ejemplo, Lía es propietaria administradora de A-101 y arrendataria de B-201. Al abrir cada vivienda se puede explicar por qué la misma persona aparece con dos roles distintos. [Ficha y capturas de la primera entrega](docs/entrega-1.md) · [Diagrama inicial](docs/er-v1.md)
+
+## Avance 2 · Cuentas, terrenos y asignación de residentes
+
+La segunda entrega incorporó el inicio de sesión y la gestión de terrenos y puntos de acceso. Los cuatro módulos permiten crear, consultar, editar y eliminar registros según los permisos de la cuenta. La interfaz web usa una sesión de Django y la API permite identificarse con un token JWT.
+
+Desde la ficha de una vivienda, el administrador del terreno o el propietario administrador puede asignar una persona y elegir su rol. El sistema registra quién hizo la asignación. Por ejemplo, Lía puede asignar un residente en A-101. En B-201, donde es arrendataria, la misma operación devuelve `403`. [Diagrama del avance 2](docs/er-v2.md) · [Pruebas de asignación y permisos](docs/apidog/ejecucion-avance-2.txt)
+
+## Avance 3 · Datos de prueba, permisos de entrada e historial
+
+La tercera entrega responde una pregunta concreta: **¿puede esta persona usar este acceso ahora?** La API identifica a la persona por su token, comprueba que el punto esté habilitado y busca una autorización activa para esa persona y ese punto. Guarda la fecha, la decisión y el motivo de cada intento válido.
+
+| Caso de la demostración | Resultado esperado |
+|---|---|
+| Lía solicita entrar por el Portón norte | Permitido. Tiene autorización para ese portón. |
+| Lía solicita entrar por la Puerta A-101 | Denegado. Su rol en la vivienda le permite asignar residentes, pero esa puerta requiere su propio permiso. |
+| Luz solicita entrar por el Portón norte | Permitido. Trabaja en el terreno y tiene autorización individual, aunque carece de vivienda asociada. |
+
+Los residentes y trabajadores consultan sus propios intentos. Bruno, como administrador de Parque Norte y Patio Sur, consulta los de esos terrenos. El historial admite filtros por persona, punto, resultado y fechas. Muestra primero los intentos más recientes, en páginas de diez registros.
+
+El comando `python manage.py seed_demo` prepara la demostración. En una base vacía crea **100 personas, 100 terrenos, 100 viviendas y 100 puntos de acceso**. Se puede repetir sin duplicar los registros. [Diagrama del avance 3](docs/er-v3.md) · [Pruebas de accesos e historial](docs/apidog/ejecucion-avance-3.txt)
+
+## Ejecutar el proyecto en Windows con Python 3.12
+
+Clona la rama `main` del repositorio y abre PowerShell en la carpeta que contiene `manage.py`. Estos comandos preparan SQLite y crean cuatro cuentas ficticias para la revisión local. Elige una contraseña de laboratorio al ejecutar `Read-Host`.
 
 ```powershell
 python -m venv .venv
@@ -19,7 +45,7 @@ Remove-Item Env:\SMARTCONNECT_DEMO_PASSWORD
 
 Abre [la interfaz local](http://127.0.0.1:8000/). Las siguientes ejecuciones solo requieren la última línea. El proyecto también admite una clave configurada mediante `DJANGO_SECRET_KEY`. Al actualizar una instalación del avance 1, conserva `db.sqlite3`, genera la clave local y aplica `migrate` sobre la base existente. Las personas anteriores quedan disponibles para vincularlas a una cuenta.
 
-## Cuentas y alcance
+## Cuentas de demostración
 
 | Cuenta | Función en la muestra | Qué permite demostrar |
 |---|---|---|
@@ -32,7 +58,9 @@ La cuenta de personal gestiona los cuatro maestros. Cada otra cuenta puede leer 
 
 Para probar con otras cuentas, crea un superusuario con `manage.py createsuperuser`. En [Django Admin](http://127.0.0.1:8000/admin/), crea el usuario y selecciónalo en el campo **User** de su persona. La operación de asignación exige autoridad territorial incluso a usuarios con `is_staff`. La interfaz utiliza sesión Django y CSRF. Apidog utiliza `Authorization: Bearer <access>`.
 
-## Rutas de la API
+## Referencia de la API
+
+### Gestión de personas, terrenos, viviendas y puntos
 
 | Recurso o acción | Ruta | Métodos |
 |---|---|---|
@@ -51,7 +79,7 @@ El teléfono es opcional y admite hasta 20 dígitos, incluidos ceros iniciales. 
 
 La interfaz adapta los cuatro módulos al tamaño de la ventana. Cada módulo tiene un fondo ASCII propio con desplazamiento horizontal. La preferencia del sistema de reducir movimiento deja el patrón estático. En el detalle de una vivienda se muestra tu participación. Con autoridad sobre esa vivienda, **Asignar persona** ofrece los candidatos disponibles y permite elegir su rol. Los diálogos mantienen el foco y se cierran con Escape.
 
-## Semillas y control de acceso
+### Autorizaciones e historial
 
 En una BD vacía, `seed_demo` carga exactamente 100 filas en cada maestro (personas, terrenos, viviendas y puntos), 104 participaciones, un vínculo laboral y dos autorizaciones. Repite el comando para comprobar la idempotencia. Las claves de la carga son correo, nombre del terreno, referencia de vivienda y par terreno–nombre del punto. `--cuentas` vincula las cuatro cuentas de laboratorio y conserva sus contraseñas en ejecuciones sucesivas. El historial se genera con solicitudes reales durante la demostración.
 
@@ -66,7 +94,20 @@ Un intento válido devuelve 201 tanto para `permitido` como para `denegado`. La 
 
 Combina `persona`, `acceso`, `resultado`, `desde` y `hasta` después de aplicar los permisos. Las fechas son inclusivas, en formato AAAA-MM-DD y hora de Santiago. Ejemplo: `GET /api/intentos-acceso/?resultado=denegado&desde=2026-01-01&hasta=2026-12-31&page=2`. Cada página contiene hasta diez filas, ordenadas por fecha e ID descendentes.
 
-## Demostración del tercer avance
+## Repetir las pruebas
+
+### Avance 1
+
+La primera entrega documenta las altas, consultas, modificaciones y bajas de personas y viviendas. La evidencia corresponde a la versión de esa entrega. [Colección original](docs/apidog/smartconnect.postman_collection.json) · [Resultados](docs/apidog/ejecucion-cli.txt)
+
+### Avance 2
+
+1. Importa [la colección del segundo avance](docs/apidog/avance-2.postman_collection.json) en formato Postman v2.1. Selecciona un entorno local. Define `base_url` como `http://127.0.0.1:8000` y `clave_demo` como el valor local que elegiste al cargar la muestra.
+2. Ejecuta las cuatro carpetas en orden, o añade las peticiones en ese orden a un escenario. La primera comprueba el 401 inicial, captura ambos tokens y usa el acceso renovado. Los scripts guardan automáticamente los identificadores de la ejecución.
+3. La segunda carpeta lista, crea, edita y vuelve a leer cada maestro. La tercera registra una participación válida y compara el detalle persistido antes y después de dos rechazos. La cuarta demuestra bajas protegidas y elimina los datos temporales en orden de dependencia.
+4. Revisa [el registro de las 42 solicitudes](docs/apidog/ejecucion-avance-2.txt). Se ejecutó con Newman contra Django y SQLite locales. Para correr las otras pruebas usa `.\.venv\Scripts\python manage.py test`.
+
+### Avance 3
 
 Importa [la colección del avance 3](docs/apidog/avance-3.postman_collection.json) y ejecuta en orden la carpeta **Pruebas obligatorias**. Define en el entorno local `base_url` y `clave_demo`. La colección inicia sesión, identifica los puntos por sus nombres y genera los intentos necesarios para demostrar dos páginas. La salida de [Apidog CLI](docs/apidog/ejecucion-avance-3.txt) incluye las comprobaciones de los cinco casos de la rúbrica. Para repetir desde PowerShell, con Django en ejecución y Apidog CLI instalado:
 
@@ -75,17 +116,3 @@ $clave = [System.Net.NetworkCredential]::new('', (Read-Host 'Clave demo local' -
 apidog run docs/apidog/avance-3.postman_collection.json --env-var "base_url=http://127.0.0.1:8000" --env-var "clave_demo=$clave" -r cli
 .\.venv\Scripts\python manage.py test
 ```
-
-## Demostración del segundo avance
-
-1. Importa [la colección del segundo avance](docs/apidog/avance-2.postman_collection.json) en formato Postman v2.1. Selecciona un entorno local. Define `base_url` como `http://127.0.0.1:8000` y `clave_demo` como el valor local que elegiste al cargar la muestra.
-2. Ejecuta las cuatro carpetas en orden, o añade las peticiones en ese orden a un escenario. La primera comprueba el 401 inicial, captura ambos tokens y usa el acceso renovado. Los scripts guardan automáticamente los identificadores de la ejecución.
-3. La segunda carpeta lista, crea, edita y vuelve a leer cada maestro. La tercera registra una participación válida y compara el detalle persistido antes y después de dos rechazos. La cuarta demuestra bajas protegidas y elimina los datos temporales en orden de dependencia.
-4. Revisa [el registro de las 42 solicitudes](docs/apidog/ejecucion-avance-2.txt). Se ejecutó con Newman contra Django y SQLite locales. Para correr las otras pruebas usa `.\.venv\Scripts\python manage.py test`.
-
-## Modelo y entrega
-
-- [Diagrama ER vigente](docs/er-v3.md), con trabajos, autorizaciones individuales e intentos.
-- [Diagrama ER del segundo avance](docs/er-v2.md), con las relaciones implementadas y sus restricciones.
-- [Ficha histórica del primer avance](docs/entrega-1.md), con el modelo inicial y la interfaz original.
-- [Repositorio del equipo](https://github.com/kjsainted/smartconnect-api). Para identificar la revisión exacta de esta rama, ejecuta `git rev-parse HEAD`.

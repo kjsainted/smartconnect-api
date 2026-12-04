@@ -1,0 +1,81 @@
+Found 34 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: messages, rest_framework, staticfiles, web
+  Apply all migrations: admin, auth, contenttypes, entrances, housing, people, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying people.0001_initial... OK
+  Applying people.0002_person_user... OK
+  Applying people.0003_numeric_phone... OK
+  Applying people.0004_person_registered_by_alter_person_first_name_and_more... OK
+  Applying housing.0001_initial... OK
+  Applying housing.0002_territorial_context... OK
+  Applying housing.0003_accesspoint... OK
+  Applying housing.0004_dwelling_reference... OK
+  Applying housing.0005_autorizaciones_e_historial... OK
+  Applying entrances.0001_initial... OK
+  Applying housing.0006_accessattempt_invitacion_accessattempt_medio_and_more... OK
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
+
+Creating test database for alias 'default' ('C:/Users/kj/Documents/Codex/2026-12-04/en-x20/work/test-final.sqlite3')...
+Destroying old test database for alias 'default' ('C:/Users/kj/Documents/Codex/2026-12-04/en-x20/work/test-final.sqlite3')...
+test_assignment_and_owner_ids_cannot_cross_territorial_scope (entrances.tests.FinalAPITests.test_assignment_and_owner_ids_cannot_cross_territorial_scope) ... ok
+test_authentication_body_identity_and_unknown_codes (entrances.tests.FinalAPITests.test_authentication_body_identity_and_unknown_codes) ... ok
+test_credentials_uniqueness_and_person_authority (entrances.tests.FinalAPITests.test_credentials_uniqueness_and_person_authority) ... ok
+test_default_adjustment_audit_and_original_code (entrances.tests.FinalAPITests.test_default_adjustment_audit_and_original_code) ... ok
+test_expired_revoked_wrong_door_and_nonconsumption (entrances.tests.FinalAPITests.test_expired_revoked_wrong_door_and_nonconsumption) ... ok
+test_final_seed_twice (entrances.tests.FinalAPITests.test_final_seed_twice) ... ok
+test_info_and_json_404 (entrances.tests.FinalAPITests.test_info_and_json_404) ... ok
+test_maestros_pagination_ordering_scope_and_name_validation (entrances.tests.FinalAPITests.test_maestros_pagination_ordering_scope_and_name_validation) ... ok
+test_public_rate_limit (entrances.tests.FinalAPITests.test_public_rate_limit) ... ok
+test_qr_ownership_image_and_invitation_authority (entrances.tests.FinalAPITests.test_qr_ownership_image_and_invitation_authority) ... ok
+test_revoking_admin_role_removes_registered_person_management (entrances.tests.FinalAPITests.test_revoking_admin_role_removes_registered_person_management) ... ok
+test_six_required_attempts_and_worker (entrances.tests.FinalAPITests.test_six_required_attempts_and_worker) ... ok
+test_staff_and_operator_are_scoped (entrances.tests.FinalAPITests.test_staff_and_operator_are_scoped) ... ok
+test_transaction_rolls_back_consumption_if_event_fails (entrances.tests.FinalAPITests.test_transaction_rolls_back_consumption_if_event_fails) ... ok
+test_assignment_directory_uses_dwelling_authority_and_minimal_fields (housing.test_avance2.AvanceDosTests.test_assignment_directory_uses_dwelling_authority_and_minimal_fields) ... ok
+test_assignment_records_actor_and_rejections_preserve_rows (housing.test_avance2.AvanceDosTests.test_assignment_records_actor_and_rejections_preserve_rows) ... ok
+test_generated_code_and_existing_responsible (housing.test_avance2.AvanceDosTests.test_generated_code_and_existing_responsible) ... ok
+test_jwt_required_then_refresh (housing.test_avance2.AvanceDosTests.test_jwt_required_then_refresh) ... ok
+test_owner_navigation_respects_person_permissions (housing.test_avance2.AvanceDosTests.test_owner_navigation_respects_person_permissions) ... ok
+test_phone_requires_digits_and_preserves_leading_zero (housing.test_avance2.AvanceDosTests.test_phone_requires_digits_and_preserves_leading_zero) ... ok
+test_private_point_and_destination_consistency (housing.test_avance2.AvanceDosTests.test_private_point_and_destination_consistency) ... ok
+test_scope_limits_list_detail_and_update (housing.test_avance2.AvanceDosTests.test_scope_limits_list_detail_and_update) ... ok
+test_seed_and_web_session (housing.test_avance2.AvanceDosTests.test_seed_and_web_session) ... ok
+test_site_manager_cannot_move_resources_to_unmanaged_site (housing.test_avance2.AvanceDosTests.test_site_manager_cannot_move_resources_to_unmanaged_site) ... ok
+test_unlinked_account_and_staff_without_domain_authority (housing.test_avance2.AvanceDosTests.test_unlinked_account_and_staff_without_domain_authority) ... ok
+test_disable_revoke_and_restore (housing.test_avance3.AccessHistoryTests.test_disable_revoke_and_restore) ... ok
+test_scoped_pages_dates_ties_and_mutations (housing.test_avance3.AccessHistoryTests.test_scoped_pages_dates_ties_and_mutations) ... ok
+test_server_decision_and_persistence (housing.test_avance3.AccessHistoryTests.test_server_decision_and_persistence) ... ok
+test_delete_protection_and_cascade (housing.tests.MembershipTests.test_delete_protection_and_cascade) ... ok
+test_invalid_replacement_is_atomic (housing.tests.MembershipTests.test_invalid_replacement_is_atomic) ... ok
+test_patch_preserves_tenants_and_admin_role (housing.tests.MembershipTests.test_patch_preserves_tenants_and_admin_role) ... ok
+test_seed_is_idempotent_and_crosses_sites (housing.tests.MembershipTests.test_seed_is_idempotent_and_crosses_sites) ... ok
+test_site_and_dwelling_type_are_required (housing.tests.MembershipTests.test_site_and_dwelling_type_are_required) ... ok
+test_two_simultaneous_requests_have_one_success (entrances.tests.ConcurrentRedemptionTests.test_two_simultaneous_requests_have_one_success) ... ok
+
+----------------------------------------------------------------------
+Ran 34 tests in 17.593s
+
+OK
+Destroying test database for alias 'default' ('C:/Users/kj/Documents/Codex/2026-12-04/en-x20/work/test-final.sqlite3')...

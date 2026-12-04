@@ -9,6 +9,8 @@ from rest_framework.response import Response
 from config.viewsets import ScopedViewSet
 from people.models import Person
 from .models import AccessPoint, Dwelling, DwellingMembership, Site
+from .scope import visible_sites, visible_people, managed_sites
+from config.pagination import StandardPagination
 from .serializers import (
     AccessPointSerializer, AuthorizationSerializer, AssignmentSerializer, DwellingSerializer, MembershipSerializer, SiteSerializer,
 )
@@ -24,23 +26,29 @@ def managed_homes(user):
 class SiteViewSet(ScopedViewSet):
     queryset = Site.objects.order_by("id")
     serializer_class = SiteSerializer
+    ordering_fields = ["id", "name"]
+    search_fields = ["name"]
 
     def scoped(self, queryset, *, write):
         user = self.request.user
-        allowed = Q(administrator__user=user)
-        if not write:
-            allowed |= Q(dwellings__memberships__person__user=user)
-        return queryset.filter(allowed)
+        return queryset.filter(administrator__user=user) if write else queryset.filter(pk__in=visible_sites(user))
 
     def perform_create(self, serializer):
         if not self.request.user.is_staff:
             raise PermissionDenied("Solo el personal de gestión puede dar de alta terrenos.")
+        if serializer.validated_data["administrator"].user_id != self.request.user.pk:
+            raise PermissionDenied("Los nuevos terrenos deben quedar bajo tu responsabilidad.")
         serializer.save()
 
     def perform_update(self, serializer):
         administrator = serializer.validated_data.get("administrator", serializer.instance.administrator)
-        if administrator.pk != serializer.instance.administrator_id and not self.request.user.is_staff:
+        if administrator.pk != serializer.instance.administrator_id and not self.request.user.is_superuser:
             raise PermissionDenied("Solo el personal de gestión puede transferir la administración.")
+        if "invitation_minutes" in serializer.validated_data:
+            from entrances.models import DurationAudit
+            DurationAudit.objects.create(site=serializer.instance, actor=self.request.user,
+                previous_minutes=serializer.instance.invitation_minutes,
+                new_minutes=serializer.validated_data["invitation_minutes"])
         serializer.save()
 
 
@@ -49,16 +57,18 @@ class DwellingViewSet(ScopedViewSet):
         Prefetch("memberships", queryset=DwellingMembership.objects.select_related("person").order_by("id"))
     )
     serializer_class = DwellingSerializer
+    ordering_fields = ["id", "description", "kind", "site"]
+    search_fields = ["description", "reference"]
 
     def scoped(self, queryset, *, write):
         user = self.request.user
         if write:
             return queryset.filter(pk__in=managed_homes(user))
-        return queryset.filter(Q(site__administrator__user=user) | Q(memberships__person__user=user))
+        return queryset.filter(Q(site__administrator__user=user) | Q(memberships__person__user=user) | Q(site__operators__person__user=user))
 
     def require_site_admin(self, site):
         user = self.request.user
-        if not user.is_staff and site.administrator.user_id != user.pk:
+        if site.administrator.user_id != user.pk:
             raise PermissionDenied("Se requiere administrar el terreno.")
 
     def perform_create(self, serializer):
@@ -82,12 +92,28 @@ class DwellingViewSet(ScopedViewSet):
         if not managed_homes(request.user).filter(pk=home.pk).exists():
             raise PermissionDenied("Debes administrar este terreno o ser propietario administrador de la vivienda.")
         if request.method == "GET":
-            available = Person.objects.exclude(dwelling_links__dwelling=home).order_by("last_name", "first_name", "pk")
-            return Response({"people": list(available.values("id", "first_name", "last_name")),
-                             "roles": dict(DwellingMembership.Role.choices)})
+            available = Person.objects.filter(
+                Q(dwelling_links__dwelling__site=home.site) | Q(jobs__site=home.site) |
+                Q(registered_by=home.site.administrator) | Q(user=request.user)
+            ).exclude(dwelling_links__dwelling=home).distinct()
+            ordering = request.query_params.get("ordering", "last_name")
+            if ordering.lstrip("-") not in ("id", "first_name", "last_name"):
+                raise ValidationError({"ordering": "Orden inválido."})
+            available = available.order_by(ordering, "-id" if ordering.startswith("-") else "id")
+            paginator = StandardPagination()
+            page = paginator.paginate_queryset(available, request, view=self)
+            response = paginator.get_paginated_response([
+                {"id": p.pk, "first_name": p.first_name, "last_name": p.last_name} for p in page])
+            response.data["roles"] = dict(DwellingMembership.Role.choices)
+            return response
         form = AssignmentSerializer(data=request.data)
         form.is_valid(raise_exception=True)
         data = form.validated_data
+        candidate = data["person"]
+        if not (candidate.dwelling_links.filter(dwelling__site=home.site).exists() or
+                candidate.jobs.filter(site=home.site).exists() or
+                candidate.registered_by_id == home.site.administrator_id or candidate.user_id == request.user.pk):
+            raise PermissionDenied("La persona debe estar vinculada al terreno o registrada por su administrador.")
         link, created = DwellingMembership.objects.get_or_create(
             dwelling=home, person=data["person"],
             defaults={"role": data["role"], "since": data.get("since", timezone.localdate()),
@@ -101,19 +127,21 @@ class DwellingViewSet(ScopedViewSet):
 class AccessPointViewSet(ScopedViewSet):
     queryset = AccessPoint.objects.select_related("site", "dwelling").order_by("id")
     serializer_class = AccessPointSerializer
+    ordering_fields = ["id", "name", "kind", "site", "enabled"]
+    search_fields = ["name"]
 
     def scoped(self, queryset, *, write):
         user = self.request.user
         allowed = Q(site__administrator__user=user)
         if not write:
-            allowed |= Q(grants__person__user=user, grants__active=True) | Q(dwelling__memberships__person__user=user) | Q(
+            allowed |= Q(site__operators__person__user=user) | Q(grants__person__user=user, grants__active=True) | Q(dwelling__memberships__person__user=user) | Q(
                 dwelling__isnull=True, site__dwellings__memberships__person__user=user
             )
         return queryset.filter(allowed)
 
     def require_destination(self, site):
         user = self.request.user
-        if not user.is_staff and site.administrator.user_id != user.pk:
+        if site.administrator.user_id != user.pk:
             raise PermissionDenied("Debes administrar el terreno del punto de acceso.")
 
     def perform_create(self, serializer):
@@ -134,6 +162,10 @@ class AccessPointViewSet(ScopedViewSet):
         self.require_destination(point.site)
         form = AuthorizationSerializer(data=request.data)
         form.is_valid(raise_exception=True)
+        person = form.validated_data["persona"]
+        if not (person.dwelling_links.filter(dwelling__site=point.site).exists() or
+                person.jobs.filter(site=point.site).exists() or point.site.administrator_id == person.pk):
+            raise ValidationError({"persona": "Debe existir participación o vínculo laboral en el terreno."})
         grant, created = point.grants.update_or_create(
             person=form.validated_data["persona"], defaults={"active": form.validated_data["activa"]}
         )

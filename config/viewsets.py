@@ -3,26 +3,30 @@ from django.db.models.deletion import ProtectedError
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import SAFE_METHODS
 from rest_framework.viewsets import ModelViewSet
+from rest_framework.filters import SearchFilter
+from .pagination import StandardPagination, StableOrderingFilter
 
 
 class ScopedViewSet(ModelViewSet):
-    """Filtra listados y distingue un objeto inexistente de uno fuera del alcance."""
+    pagination_class = StandardPagination
+    filter_backends = [StableOrderingFilter, SearchFilter]
+    ordering = ["id"]
+    ordering_fields = ["id"]
 
     def scoped(self, queryset, *, write):
         raise NotImplementedError
 
     def get_queryset(self):
         queryset = super().get_queryset()
-        if self.action == "list" and not self.request.user.is_staff:
+        if self.action == "list":
             return self.scoped(queryset, write=False).distinct()
         return queryset
 
     def check_object_permissions(self, request, obj):
         super().check_object_permissions(request, obj)
-        if not request.user.is_staff:
-            candidate = self.queryset.model.objects.filter(pk=obj.pk)
-            if not self.scoped(candidate, write=request.method not in SAFE_METHODS).exists():
-                raise PermissionDenied("Esta cuenta no tiene permiso sobre el registro.")
+        candidate = self.queryset.model.objects.filter(pk=obj.pk)
+        if not self.scoped(candidate, write=request.method not in SAFE_METHODS).exists():
+            raise PermissionDenied("Esta cuenta no tiene permiso sobre el registro.")
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):

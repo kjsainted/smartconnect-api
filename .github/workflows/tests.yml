@@ -1,0 +1,39 @@
+name: API tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  django:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        database: [sqlite, postgres]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: smartconnect
+          POSTGRES_USER: smartconnect
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U smartconnect" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      DJANGO_SECRET_KEY: ci-only-random-looking-key-not-used-in-any-deployment-1234567890
+      DJANGO_TESTING: "1"
+      DJANGO_TEST_DATABASE: /tmp/smartconnect-tests.sqlite3
+      DB_NAME: smartconnect
+      DB_USER: smartconnect
+      DB_PASSWORD: ci-only-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py test --noinput
+        env:
+          DB_HOST: ${{ matrix.database == 'postgres' && '127.0.0.1' || '' }}

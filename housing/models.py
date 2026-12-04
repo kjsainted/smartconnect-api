@@ -1,10 +1,12 @@
 from django.db import models
+from django.core.validators import MinLengthValidator, MinValueValidator, MaxValueValidator
 
 from people.models import Person
 
 
 class Site(models.Model):
-    name = models.CharField("nombre", max_length=100, unique=True)
+    invitation_minutes = models.PositiveIntegerField(default=30, validators=[MinValueValidator(1), MaxValueValidator(1440)])
+    name = models.CharField("nombre", max_length=100, unique=True, validators=[MinLengthValidator(3)])
     administrator = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="managed_sites")
 
     def __str__(self):
@@ -45,7 +47,7 @@ class AccessPoint(models.Model):
     site = models.ForeignKey(Site, on_delete=models.PROTECT, related_name="access_points")
     dwelling = models.ForeignKey(Dwelling, on_delete=models.PROTECT, related_name="access_points",
                                  null=True, blank=True)
-    name = models.CharField("nombre", max_length=100)
+    name = models.CharField("nombre", max_length=100, validators=[MinLengthValidator(3)])
     kind = models.CharField("tipo", max_length=8, choices=Kind.choices)
 
     class Meta:
@@ -95,12 +97,24 @@ class AccessAuthorization(models.Model):
         constraints = [models.UniqueConstraint(fields=["person", "access"], name="unique_access_grant")]
 
 
+class SiteOperator(models.Model):
+    person = models.ForeignKey(Person, on_delete=models.CASCADE, related_name="operator_roles")
+    site = models.ForeignKey(Site, on_delete=models.CASCADE, related_name="operators")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["person", "site"], name="unique_site_operator")]
+
+
 class AccessAttempt(models.Model):
+    medio = models.CharField(max_length=5, choices=[("movil", "Móvil"), ("uid", "UID"), ("qr", "QR")], default="movil")
+    invitacion = models.ForeignKey("entrances.Invitation", on_delete=models.PROTECT, null=True, blank=True, related_name="attempts")
+    solicitante = models.ForeignKey(Person, on_delete=models.PROTECT, null=True, blank=True, related_name="guest_attempts")
+    nombre_invitado = models.CharField(max_length=120, blank=True)
     class Result(models.TextChoices):
         ALLOWED = "permitido", "Permitido"
         DENIED = "denegado", "Denegado"
 
-    persona = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="attempts")
+    persona = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="attempts", null=True, blank=True)
     acceso = models.ForeignKey(AccessPoint, on_delete=models.PROTECT, related_name="attempts")
     # Conserva la jurisdicción histórica si se reubica el punto.
     site = models.ForeignKey(Site, on_delete=models.PROTECT, related_name="attempts")

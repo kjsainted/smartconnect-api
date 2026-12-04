@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: smartconnect
+      POSTGRES_USER: smartconnect
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD in .env}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smartconnect -d smartconnect"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  web:
+    build: ..
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      DB_HOST: db
+      DB_NAME: smartconnect
+      DB_USER: smartconnect
+      DJANGO_DEBUG: "0"
+      DJANGO_BEHIND_PROXY: "1"
+      DJANGO_NUM_PROXIES: "1"
+      DJANGO_SECURE_SSL_REDIRECT: "1"
+      DJANGO_HSTS_SECONDS: "31536000"
+    depends_on:
+      db:
+        condition: service_healthy
+    expose: ["8000"]
+    volumes:
+      - demo_state:/app/demo_state
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Define DOMAIN in .env}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web]
+volumes:
+  pg_data:
+  demo_state:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,10 @@
+{
+  "commit": "56b27e02763d51633be5ad371d2f67a51493795d",
+  "run": "https://github.com/kjsainted/smartconnect-api/actions/runs/47271921516",
+  "status": "not_started",
+  "message": "The job was not started because your account is locked due to a billing issue.",
+  "verified_alternatives": [
+    "34 tests SQLite local passed",
+    "34 tests PostgreSQL AWS passed"
+  ]
+}

@@ -22,8 +22,9 @@ def visible_people(user, write=False):
     sites = managed_sites(user)
     if not write:
         sites = Site.objects.filter(Q(administrator__user=user) | Q(operators__person__user=user))
+    registered = Q(registered_by__user=user) if managed_sites(user).exists() else Q(pk__in=[])
     return Person.objects.filter(
-        Q(user=user) | Q(registered_by__user=user) |
+        Q(user=user) | registered |
         Q(dwelling_links__dwelling__site__in=sites) | Q(jobs__site__in=sites) |
         Q(managed_sites__in=sites)
     ).distinct()

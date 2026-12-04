@@ -221,6 +221,14 @@ class FinalAPITests(APITestCase):
         self.assertEqual(response.status_code, 403)
         self.assertFalse(home.memberships.filter(person=foreign_person).exists())
 
+    def test_revoking_admin_role_removes_registered_person_management(self):
+        self.jwt(self.admin)
+        row = self.client.post("/api/personas/", {"first_name": "Persona", "last_name": "Registrada", "email": "registered@example.com"})
+        self.assertEqual(row.status_code, 201)
+        Site.objects.filter(administrator=self.admin).update(administrator=self.lia)
+        self.assertEqual(self.client.get(f"/api/personas/{row.data['id']}/").status_code, 403)
+        self.assertEqual(self.client.patch(f"/api/personas/{row.data['id']}/", {"first_name": "Cambio"}).status_code, 403)
+
     def test_final_seed_twice(self):
         with TemporaryDirectory() as folder:
             for _ in range(2):

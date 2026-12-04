@@ -1,4 +1,4 @@
-import {setAsciiBackground} from "./ascii.js?v=avance2-ascii-2";
+import {setAsciiBackground} from "./ascii.js?v=final-2";
 
 // Cómo modificar
 // Cada módulo declara sus campos, su ruta y las funciones que presentan sus datos.

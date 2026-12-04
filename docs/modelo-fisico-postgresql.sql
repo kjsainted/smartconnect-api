@@ -1629,4 +1629,3 @@ ALTER TABLE ONLY public.people_person
 --
 
 \unrestrict OjvsfQAqCJorCbT5Q313HB7RHacd1jp10yJNkZxgMgmz4S1uanQZy5A4MsoXUqQ
-

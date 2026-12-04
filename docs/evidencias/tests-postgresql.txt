@@ -1,4 +1,4 @@
-Found 33 test(s).
+Found 34 test(s).
 Operations to perform:
   Synchronize unmigrated apps: messages, rest_framework, staticfiles, web
   Apply all migrations: admin, auth, contenttypes, entrances, housing, people, sessions
@@ -38,8 +38,6 @@ Running migrations:
 System check identified no issues (0 silenced).
 
 Creating test database for alias 'default' ('test_smartconnect')...
-Got an error creating the test database: database "test_smartconnect" already exists
-Destroying old test database for alias 'default' ('test_smartconnect')...
 test_assignment_and_owner_ids_cannot_cross_territorial_scope (entrances.tests.FinalAPITests.test_assignment_and_owner_ids_cannot_cross_territorial_scope) ... ok
 test_authentication_body_identity_and_unknown_codes (entrances.tests.FinalAPITests.test_authentication_body_identity_and_unknown_codes) ... ok
 test_credentials_uniqueness_and_person_authority (entrances.tests.FinalAPITests.test_credentials_uniqueness_and_person_authority) ... ok
@@ -50,6 +48,7 @@ test_info_and_json_404 (entrances.tests.FinalAPITests.test_info_and_json_404) ..
 test_maestros_pagination_ordering_scope_and_name_validation (entrances.tests.FinalAPITests.test_maestros_pagination_ordering_scope_and_name_validation) ... ok
 test_public_rate_limit (entrances.tests.FinalAPITests.test_public_rate_limit) ... ok
 test_qr_ownership_image_and_invitation_authority (entrances.tests.FinalAPITests.test_qr_ownership_image_and_invitation_authority) ... ok
+test_revoking_admin_role_removes_registered_person_management (entrances.tests.FinalAPITests.test_revoking_admin_role_removes_registered_person_management) ... ok
 test_six_required_attempts_and_worker (entrances.tests.FinalAPITests.test_six_required_attempts_and_worker) ... ok
 test_staff_and_operator_are_scoped (entrances.tests.FinalAPITests.test_staff_and_operator_are_scoped) ... ok
 test_transaction_rolls_back_consumption_if_event_fails (entrances.tests.FinalAPITests.test_transaction_rolls_back_consumption_if_event_fails) ... ok
@@ -75,7 +74,7 @@ test_site_and_dwelling_type_are_required (housing.tests.MembershipTests.test_sit
 test_two_simultaneous_requests_have_one_success (entrances.tests.ConcurrentRedemptionTests.test_two_simultaneous_requests_have_one_success) ... ok
 
 ----------------------------------------------------------------------
-Ran 33 tests in 26.098s
+Ran 34 tests in 26.681s
 
 OK
 Destroying test database for alias 'default' ('test_smartconnect')...

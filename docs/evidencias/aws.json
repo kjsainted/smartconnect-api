@@ -485,22 +485,22 @@
       },
       "status": 201,
       "respuesta": {
-        "id": 1,
+        "id": 9,
         "nombre_invitado": "Invitado Prueba",
         "acceso": 1,
         "solicitante": 1,
         "duracion_minutos": 30,
-        "emitida_en": "2026-12-04T01:55:25.494865-03:00",
-        "vence_en": "2026-12-04T02:25:25.494865-03:00",
+        "emitida_en": "2026-12-04T02:27:28.665343-03:00",
+        "vence_en": "2026-12-04T02:57:28.665343-03:00",
         "estado": "vigente",
-        "link_qr": "https://32-197-220-250.sslip.io/api/invitaciones/1/qr/",
+        "link_qr": "https://32-197-220-250.sslip.io/api/invitaciones/9/qr/",
         "codigo_qr": "[REDACTADO]"
       }
     },
     {
       "prueba": "Imagen QR autorizada",
       "metodo": "GET",
-      "url": "https://32-197-220-250.sslip.io/api/invitaciones/1/qr/",
+      "url": "https://32-197-220-250.sslip.io/api/invitaciones/9/qr/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -508,14 +508,14 @@
       },
       "status": 200,
       "respuesta": {
-        "bytes": 843,
+        "bytes": 794,
         "content_type": "image/png"
       }
     },
     {
       "prueba": "Imagen QR ajena",
       "metodo": "GET",
-      "url": "https://32-197-220-250.sslip.io/api/invitaciones/1/qr/",
+      "url": "https://32-197-220-250.sslip.io/api/invitaciones/9/qr/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -559,15 +559,15 @@
       },
       "status": 201,
       "respuesta": {
-        "id": 2,
+        "id": 10,
         "nombre_invitado": "Invitado Prueba",
         "acceso": 1,
         "solicitante": 1,
         "duracion_minutos": 1,
-        "emitida_en": "2026-12-04T01:55:27.223675-03:00",
-        "vence_en": "2026-12-04T01:56:27.223675-03:00",
+        "emitida_en": "2026-12-04T02:27:30.373486-03:00",
+        "vence_en": "2026-12-04T02:28:30.373486-03:00",
         "estado": "vigente",
-        "link_qr": "https://32-197-220-250.sslip.io/api/invitaciones/2/qr/",
+        "link_qr": "https://32-197-220-250.sslip.io/api/invitaciones/10/qr/",
         "codigo_qr": "[REDACTADO]"
       }
     },
@@ -593,7 +593,7 @@
     {
       "prueba": "Predeterminado no altera invitación emitida",
       "metodo": "GET",
-      "url": "https://32-197-220-250.sslip.io/api/invitaciones/1/",
+      "url": "https://32-197-220-250.sslip.io/api/invitaciones/9/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -601,15 +601,15 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 1,
+        "id": 9,
         "nombre_invitado": "Invitado Prueba",
         "acceso": 1,
         "solicitante": 1,
         "duracion_minutos": 30,
-        "emitida_en": "2026-12-04T01:55:25.494865-03:00",
-        "vence_en": "2026-12-04T02:25:25.494865-03:00",
+        "emitida_en": "2026-12-04T02:27:28.665343-03:00",
+        "vence_en": "2026-12-04T02:57:28.665343-03:00",
         "estado": "vigente",
-        "link_qr": "https://32-197-220-250.sslip.io/api/invitaciones/1/qr/",
+        "link_qr": "https://32-197-220-250.sslip.io/api/invitaciones/9/qr/",
         "codigo_qr": "[REDACTADO]"
       }
     },
@@ -627,10 +627,10 @@
       },
       "status": 201,
       "respuesta": {
-        "id": 26,
+        "id": 49,
         "persona": 1,
         "acceso": 1,
-        "fecha": "2026-12-04T01:55:29.044517-03:00",
+        "fecha": "2026-12-04T02:27:32.192574-03:00",
         "medio": "uid",
         "resultado": "permitido",
         "motivo": "Autorización individual vigente.",
@@ -642,7 +642,7 @@
     {
       "prueba": "UID permitido - registro persistido",
       "metodo": "GET",
-      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/26/",
+      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/49/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -650,10 +650,10 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 26,
+        "id": 49,
         "persona": 1,
         "acceso": 1,
-        "fecha": "2026-12-04T01:55:29.044517-03:00",
+        "fecha": "2026-12-04T02:27:32.192574-03:00",
         "medio": "uid",
         "resultado": "permitido",
         "motivo": "Autorización individual vigente.",
@@ -676,10 +676,10 @@
       },
       "status": 201,
       "respuesta": {
-        "id": 27,
+        "id": 50,
         "persona": 1,
         "acceso": 1,
-        "fecha": "2026-12-04T01:55:30.443534-03:00",
+        "fecha": "2026-12-04T02:27:33.582596-03:00",
         "medio": "uid",
         "resultado": "denegado",
         "motivo": "Credencial bloqueada.",
@@ -691,7 +691,7 @@
     {
       "prueba": "UID denegado - registro persistido",
       "metodo": "GET",
-      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/27/",
+      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/50/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -699,10 +699,10 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 27,
+        "id": 50,
         "persona": 1,
         "acceso": 1,
-        "fecha": "2026-12-04T01:55:30.443534-03:00",
+        "fecha": "2026-12-04T02:27:33.582596-03:00",
         "medio": "uid",
         "resultado": "denegado",
         "motivo": "Credencial bloqueada.",
@@ -725,10 +725,10 @@
       },
       "status": 201,
       "respuesta": {
-        "id": 28,
+        "id": 51,
         "persona": 6,
         "acceso": 1,
-        "fecha": "2026-12-04T01:55:31.835661-03:00",
+        "fecha": "2026-12-04T02:27:34.969544-03:00",
         "medio": "uid",
         "resultado": "permitido",
         "motivo": "Autorización individual vigente.",
@@ -740,7 +740,7 @@
     {
       "prueba": "UID permitido trabajador - registro persistido",
       "metodo": "GET",
-      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/28/",
+      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/51/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -748,10 +748,10 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 28,
+        "id": 51,
         "persona": 6,
         "acceso": 1,
-        "fecha": "2026-12-04T01:55:31.835661-03:00",
+        "fecha": "2026-12-04T02:27:34.969544-03:00",
         "medio": "uid",
         "resultado": "permitido",
         "motivo": "Autorización individual vigente.",
@@ -773,10 +773,10 @@
       },
       "status": 201,
       "respuesta": {
-        "id": 29,
+        "id": 52,
         "persona": 1,
         "acceso": 1,
-        "fecha": "2026-12-04T01:55:32.690119-03:00",
+        "fecha": "2026-12-04T02:27:35.814883-03:00",
         "medio": "movil",
         "resultado": "permitido",
         "motivo": "Autorización individual vigente.",
@@ -788,7 +788,7 @@
     {
       "prueba": "Móvil permitido - registro persistido",
       "metodo": "GET",
-      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/29/",
+      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/52/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -796,10 +796,10 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 29,
+        "id": 52,
         "persona": 1,
         "acceso": 1,
-        "fecha": "2026-12-04T01:55:32.690119-03:00",
+        "fecha": "2026-12-04T02:27:35.814883-03:00",
         "medio": "movil",
         "resultado": "permitido",
         "motivo": "Autorización individual vigente.",
@@ -821,10 +821,10 @@
       },
       "status": 201,
       "respuesta": {
-        "id": 30,
+        "id": 53,
         "persona": 1,
         "acceso": 3,
-        "fecha": "2026-12-04T01:55:33.531233-03:00",
+        "fecha": "2026-12-04T02:27:36.661703-03:00",
         "medio": "movil",
         "resultado": "denegado",
         "motivo": "Sin autorización individual vigente.",
@@ -836,7 +836,7 @@
     {
       "prueba": "Móvil denegado - registro persistido",
       "metodo": "GET",
-      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/30/",
+      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/53/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -844,10 +844,10 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 30,
+        "id": 53,
         "persona": 1,
         "acceso": 3,
-        "fecha": "2026-12-04T01:55:33.531233-03:00",
+        "fecha": "2026-12-04T02:27:36.661703-03:00",
         "medio": "movil",
         "resultado": "denegado",
         "motivo": "Sin autorización individual vigente.",
@@ -869,7 +869,7 @@
       },
       "status": 201,
       "respuesta": {
-        "intento_id": 31,
+        "intento_id": 54,
         "resultado": "denegado",
         "motivo": "La invitación corresponde a otro acceso."
       }
@@ -877,7 +877,7 @@
     {
       "prueba": "Puerta incorrecta no consume QR",
       "metodo": "GET",
-      "url": "https://32-197-220-250.sslip.io/api/invitaciones/1/",
+      "url": "https://32-197-220-250.sslip.io/api/invitaciones/9/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -885,22 +885,22 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 1,
+        "id": 9,
         "nombre_invitado": "Invitado Prueba",
         "acceso": 1,
         "solicitante": 1,
         "duracion_minutos": 30,
-        "emitida_en": "2026-12-04T01:55:25.494865-03:00",
-        "vence_en": "2026-12-04T02:25:25.494865-03:00",
+        "emitida_en": "2026-12-04T02:27:28.665343-03:00",
+        "vence_en": "2026-12-04T02:57:28.665343-03:00",
         "estado": "vigente",
-        "link_qr": "https://32-197-220-250.sslip.io/api/invitaciones/1/qr/",
+        "link_qr": "https://32-197-220-250.sslip.io/api/invitaciones/9/qr/",
         "codigo_qr": "[REDACTADO]"
       }
     },
     {
       "prueba": "Ajuste sin permiso",
       "metodo": "PATCH",
-      "url": "https://32-197-220-250.sslip.io/api/invitaciones/1/duracion/",
+      "url": "https://32-197-220-250.sslip.io/api/invitaciones/9/duracion/",
       "solicitud": {
         "duracion_minutos": 60
       },
@@ -916,7 +916,7 @@
     {
       "prueba": "Duración inválida",
       "metodo": "PATCH",
-      "url": "https://32-197-220-250.sslip.io/api/invitaciones/1/duracion/",
+      "url": "https://32-197-220-250.sslip.io/api/invitaciones/9/duracion/",
       "solicitud": {
         "duracion_minutos": 0
       },
@@ -934,7 +934,7 @@
     {
       "prueba": "Ajuste autorizado a 60",
       "metodo": "PATCH",
-      "url": "https://32-197-220-250.sslip.io/api/invitaciones/1/duracion/",
+      "url": "https://32-197-220-250.sslip.io/api/invitaciones/9/duracion/",
       "solicitud": {
         "duracion_minutos": 60
       },
@@ -944,15 +944,15 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 1,
+        "id": 9,
         "nombre_invitado": "Invitado Prueba",
         "acceso": 1,
         "solicitante": 1,
         "duracion_minutos": 60,
-        "emitida_en": "2026-12-04T01:55:25.494865-03:00",
-        "vence_en": "2026-12-04T02:55:25.494865-03:00",
+        "emitida_en": "2026-12-04T02:27:28.665343-03:00",
+        "vence_en": "2026-12-04T03:27:28.665343-03:00",
         "estado": "vigente",
-        "link_qr": "https://32-197-220-250.sslip.io/api/invitaciones/1/qr/",
+        "link_qr": "https://32-197-220-250.sslip.io/api/invitaciones/9/qr/",
         "codigo_qr": "[REDACTADO]"
       }
     },
@@ -969,7 +969,7 @@
       },
       "status": 201,
       "respuesta": {
-        "intento_id": 32,
+        "intento_id": 55,
         "resultado": "permitido",
         "motivo": "Invitación vigente.",
         "persona": {
@@ -986,7 +986,7 @@
     {
       "prueba": "QR permitido - registro persistido",
       "metodo": "GET",
-      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/32/",
+      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/55/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -994,14 +994,14 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 32,
+        "id": 55,
         "persona": null,
         "acceso": 1,
-        "fecha": "2026-12-04T01:55:36.519272-03:00",
+        "fecha": "2026-12-04T02:27:39.629007-03:00",
         "medio": "qr",
         "resultado": "permitido",
         "motivo": "Invitación vigente.",
-        "invitacion": 1,
+        "invitacion": 9,
         "solicitante": 1,
         "nombre_invitado": "Invitado Prueba"
       }
@@ -1019,7 +1019,7 @@
       },
       "status": 201,
       "respuesta": {
-        "intento_id": 33,
+        "intento_id": 56,
         "resultado": "denegado",
         "motivo": "Invitación ya utilizada."
       }
@@ -1027,7 +1027,7 @@
     {
       "prueba": "QR denegado - registro persistido",
       "metodo": "GET",
-      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/33/",
+      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/56/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -1035,14 +1035,14 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 33,
+        "id": 56,
         "persona": null,
         "acceso": 1,
-        "fecha": "2026-12-04T01:55:37.371742-03:00",
+        "fecha": "2026-12-04T02:27:40.479065-03:00",
         "medio": "qr",
         "resultado": "denegado",
         "motivo": "Invitación ya utilizada.",
-        "invitacion": 1,
+        "invitacion": 9,
         "solicitante": 1,
         "nombre_invitado": "Invitado Prueba"
       }
@@ -1050,7 +1050,7 @@
     {
       "prueba": "No reactivar QR consumido",
       "metodo": "PATCH",
-      "url": "https://32-197-220-250.sslip.io/api/invitaciones/1/duracion/",
+      "url": "https://32-197-220-250.sslip.io/api/invitaciones/9/duracion/",
       "solicitud": {
         "duracion_minutos": 120
       },
@@ -1077,22 +1077,22 @@
       },
       "status": 201,
       "respuesta": {
-        "id": 3,
+        "id": 11,
         "nombre_invitado": "Invitado Prueba",
         "acceso": 1,
         "solicitante": 1,
         "duracion_minutos": 30,
-        "emitida_en": "2026-12-04T01:55:38.650965-03:00",
-        "vence_en": "2026-12-04T02:25:38.650965-03:00",
+        "emitida_en": "2026-12-04T02:27:41.746886-03:00",
+        "vence_en": "2026-12-04T02:57:41.746886-03:00",
         "estado": "vigente",
-        "link_qr": "https://32-197-220-250.sslip.io/api/invitaciones/3/qr/",
+        "link_qr": "https://32-197-220-250.sslip.io/api/invitaciones/11/qr/",
         "codigo_qr": "[REDACTADO]"
       }
     },
     {
       "prueba": "Revocar como solicitante",
       "metodo": "POST",
-      "url": "https://32-197-220-250.sslip.io/api/invitaciones/3/revocar/",
+      "url": "https://32-197-220-250.sslip.io/api/invitaciones/11/revocar/",
       "solicitud": {},
       "headers": {
         "Content-Type": "application/json",
@@ -1100,15 +1100,15 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 3,
+        "id": 11,
         "nombre_invitado": "Invitado Prueba",
         "acceso": 1,
         "solicitante": 1,
         "duracion_minutos": 30,
-        "emitida_en": "2026-12-04T01:55:38.650965-03:00",
-        "vence_en": "2026-12-04T02:25:38.650965-03:00",
+        "emitida_en": "2026-12-04T02:27:41.746886-03:00",
+        "vence_en": "2026-12-04T02:57:41.746886-03:00",
         "estado": "revocada",
-        "link_qr": "https://32-197-220-250.sslip.io/api/invitaciones/3/qr/",
+        "link_qr": "https://32-197-220-250.sslip.io/api/invitaciones/11/qr/",
         "codigo_qr": "[REDACTADO]"
       }
     },
@@ -1125,7 +1125,7 @@
       },
       "status": 201,
       "respuesta": {
-        "intento_id": 34,
+        "intento_id": 57,
         "resultado": "denegado",
         "motivo": "Invitación revocada."
       }
@@ -1133,7 +1133,7 @@
     {
       "prueba": "QR revocado - registro persistido",
       "metodo": "GET",
-      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/34/",
+      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/57/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -1141,14 +1141,14 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 34,
+        "id": 57,
         "persona": null,
         "acceso": 1,
-        "fecha": "2026-12-04T01:55:39.499950-03:00",
+        "fecha": "2026-12-04T02:27:42.584872-03:00",
         "medio": "qr",
         "resultado": "denegado",
         "motivo": "Invitación revocada.",
-        "invitacion": 3,
+        "invitacion": 11,
         "solicitante": 1,
         "nombre_invitado": "Invitado Prueba"
       }
@@ -1167,15 +1167,15 @@
       },
       "status": 201,
       "respuesta": {
-        "id": 4,
+        "id": 12,
         "nombre_invitado": "Invitado Prueba",
         "acceso": 1,
         "solicitante": 1,
         "duracion_minutos": 30,
-        "emitida_en": "2026-12-04T01:55:40.357228-03:00",
-        "vence_en": "2026-12-04T02:25:40.357228-03:00",
+        "emitida_en": "2026-12-04T02:27:43.434231-03:00",
+        "vence_en": "2026-12-04T02:57:43.434231-03:00",
         "estado": "vigente",
-        "link_qr": "https://32-197-220-250.sslip.io/api/invitaciones/4/qr/",
+        "link_qr": "https://32-197-220-250.sslip.io/api/invitaciones/12/qr/",
         "codigo_qr": "[REDACTADO]"
       }
     },
@@ -1192,7 +1192,7 @@
       },
       "status": 201,
       "respuesta": {
-        "intento_id": 35,
+        "intento_id": 58,
         "resultado": "permitido",
         "motivo": "Invitación vigente.",
         "persona": {
@@ -1219,7 +1219,7 @@
       },
       "status": 201,
       "respuesta": {
-        "intento_id": 36,
+        "intento_id": 59,
         "resultado": "denegado",
         "motivo": "Invitación ya utilizada."
       }
@@ -1227,7 +1227,7 @@
     {
       "prueba": "Concurrencia 1 - registro persistido",
       "metodo": "GET",
-      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/35/",
+      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/58/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -1235,14 +1235,14 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 35,
+        "id": 58,
         "persona": null,
         "acceso": 1,
-        "fecha": "2026-12-04T01:55:40.799893-03:00",
+        "fecha": "2026-12-04T02:27:43.866433-03:00",
         "medio": "qr",
         "resultado": "permitido",
         "motivo": "Invitación vigente.",
-        "invitacion": 4,
+        "invitacion": 12,
         "solicitante": 1,
         "nombre_invitado": "Invitado Prueba"
       }
@@ -1250,7 +1250,7 @@
     {
       "prueba": "Concurrencia 2 - registro persistido",
       "metodo": "GET",
-      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/36/",
+      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/59/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -1258,14 +1258,14 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 36,
+        "id": 59,
         "persona": null,
         "acceso": 1,
-        "fecha": "2026-12-04T01:55:40.804112-03:00",
+        "fecha": "2026-12-04T02:27:43.870434-03:00",
         "medio": "qr",
         "resultado": "denegado",
         "motivo": "Invitación ya utilizada.",
-        "invitacion": 4,
+        "invitacion": 12,
         "solicitante": 1,
         "nombre_invitado": "Invitado Prueba"
       }
@@ -1281,87 +1281,87 @@
       },
       "status": 200,
       "respuesta": {
-        "count": 36,
+        "count": 59,
         "next": "https://32-197-220-250.sslip.io/api/intentos-acceso/?ordering=-fecha&page=2",
         "previous": null,
         "results": [
           {
-            "id": 36,
+            "id": 59,
             "persona": null,
             "acceso": 1,
-            "fecha": "2026-12-04T01:55:40.804112-03:00",
+            "fecha": "2026-12-04T02:27:43.870434-03:00",
             "medio": "qr",
             "resultado": "denegado",
             "motivo": "Invitación ya utilizada.",
-            "invitacion": 4,
+            "invitacion": 12,
             "solicitante": 1,
             "nombre_invitado": "Invitado Prueba"
           },
           {
-            "id": 35,
+            "id": 58,
             "persona": null,
             "acceso": 1,
-            "fecha": "2026-12-04T01:55:40.799893-03:00",
+            "fecha": "2026-12-04T02:27:43.866433-03:00",
             "medio": "qr",
             "resultado": "permitido",
             "motivo": "Invitación vigente.",
-            "invitacion": 4,
+            "invitacion": 12,
             "solicitante": 1,
             "nombre_invitado": "Invitado Prueba"
           },
           {
-            "id": 34,
+            "id": 57,
             "persona": null,
             "acceso": 1,
-            "fecha": "2026-12-04T01:55:39.499950-03:00",
+            "fecha": "2026-12-04T02:27:42.584872-03:00",
             "medio": "qr",
             "resultado": "denegado",
             "motivo": "Invitación revocada.",
-            "invitacion": 3,
+            "invitacion": 11,
             "solicitante": 1,
             "nombre_invitado": "Invitado Prueba"
           },
           {
-            "id": 33,
+            "id": 56,
             "persona": null,
             "acceso": 1,
-            "fecha": "2026-12-04T01:55:37.371742-03:00",
+            "fecha": "2026-12-04T02:27:40.479065-03:00",
             "medio": "qr",
             "resultado": "denegado",
             "motivo": "Invitación ya utilizada.",
-            "invitacion": 1,
+            "invitacion": 9,
             "solicitante": 1,
             "nombre_invitado": "Invitado Prueba"
           },
           {
-            "id": 32,
+            "id": 55,
             "persona": null,
             "acceso": 1,
-            "fecha": "2026-12-04T01:55:36.519272-03:00",
+            "fecha": "2026-12-04T02:27:39.629007-03:00",
             "medio": "qr",
             "resultado": "permitido",
             "motivo": "Invitación vigente.",
-            "invitacion": 1,
+            "invitacion": 9,
             "solicitante": 1,
             "nombre_invitado": "Invitado Prueba"
           },
           {
-            "id": 31,
+            "id": 54,
             "persona": null,
             "acceso": 3,
-            "fecha": "2026-12-04T01:55:34.381579-03:00",
+            "fecha": "2026-12-04T02:27:37.511179-03:00",
             "medio": "qr",
             "resultado": "denegado",
             "motivo": "La invitación corresponde a otro acceso.",
-            "invitacion": 1,
+            "invitacion": 9,
             "solicitante": 1,
             "nombre_invitado": "Invitado Prueba"
           },
           {
-            "id": 30,
+            "id": 53,
             "persona": 1,
             "acceso": 3,
-            "fecha": "2026-12-04T01:55:33.531233-03:00",
+            "fecha": "2026-12-04T02:27:36.661703-03:00",
             "medio": "movil",
             "resultado": "denegado",
             "motivo": "Sin autorización individual vigente.",
@@ -1370,10 +1370,10 @@
             "nombre_invitado": ""
           },
           {
-            "id": 29,
+            "id": 52,
             "persona": 1,
             "acceso": 1,
-            "fecha": "2026-12-04T01:55:32.690119-03:00",
+            "fecha": "2026-12-04T02:27:35.814883-03:00",
             "medio": "movil",
             "resultado": "permitido",
             "motivo": "Autorización individual vigente.",
@@ -1382,10 +1382,10 @@
             "nombre_invitado": ""
           },
           {
-            "id": 28,
+            "id": 51,
             "persona": 6,
             "acceso": 1,
-            "fecha": "2026-12-04T01:55:31.835661-03:00",
+            "fecha": "2026-12-04T02:27:34.969544-03:00",
             "medio": "uid",
             "resultado": "permitido",
             "motivo": "Autorización individual vigente.",
@@ -1394,10 +1394,10 @@
             "nombre_invitado": ""
           },
           {
-            "id": 27,
+            "id": 50,
             "persona": 1,
             "acceso": 1,
-            "fecha": "2026-12-04T01:55:30.443534-03:00",
+            "fecha": "2026-12-04T02:27:33.582596-03:00",
             "medio": "uid",
             "resultado": "denegado",
             "motivo": "Credencial bloqueada.",
@@ -1419,15 +1419,15 @@
       },
       "status": 200,
       "respuesta": {
-        "count": 36,
+        "count": 59,
         "next": "https://32-197-220-250.sslip.io/api/intentos-acceso/?ordering=-fecha&page=3",
         "previous": "https://32-197-220-250.sslip.io/api/intentos-acceso/?ordering=-fecha",
         "results": [
           {
-            "id": 26,
+            "id": 49,
             "persona": 1,
             "acceso": 1,
-            "fecha": "2026-12-04T01:55:29.044517-03:00",
+            "fecha": "2026-12-04T02:27:32.192574-03:00",
             "medio": "uid",
             "resultado": "permitido",
             "motivo": "Autorización individual vigente.",
@@ -1436,10 +1436,94 @@
             "nombre_invitado": ""
           },
           {
-            "id": 25,
-            "persona": 6,
+            "id": 48,
+            "persona": null,
             "acceso": 1,
-            "fecha": "2026-12-04T01:55:14.375342-03:00",
+            "fecha": "2026-12-04T01:59:48.923146-03:00",
+            "medio": "qr",
+            "resultado": "denegado",
+            "motivo": "Invitación vencida.",
+            "invitacion": 8,
+            "solicitante": 1,
+            "nombre_invitado": "Invitado Apidog"
+          },
+          {
+            "id": 47,
+            "persona": null,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:58:38.567451-03:00",
+            "medio": "qr",
+            "resultado": "denegado",
+            "motivo": "Invitación revocada.",
+            "invitacion": 7,
+            "solicitante": 1,
+            "nombre_invitado": "Invitado Apidog"
+          },
+          {
+            "id": 46,
+            "persona": null,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:58:37.667041-03:00",
+            "medio": "qr",
+            "resultado": "permitido",
+            "motivo": "Invitación vigente.",
+            "invitacion": 6,
+            "solicitante": 1,
+            "nombre_invitado": "Invitado Apidog"
+          },
+          {
+            "id": 45,
+            "persona": null,
+            "acceso": 3,
+            "fecha": "2026-12-04T01:58:36.214188-03:00",
+            "medio": "qr",
+            "resultado": "denegado",
+            "motivo": "La invitación corresponde a otro acceso.",
+            "invitacion": 6,
+            "solicitante": 1,
+            "nombre_invitado": "Invitado Apidog"
+          },
+          {
+            "id": 44,
+            "persona": null,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:58:34.549277-03:00",
+            "medio": "qr",
+            "resultado": "denegado",
+            "motivo": "Invitación ya utilizada.",
+            "invitacion": 5,
+            "solicitante": 1,
+            "nombre_invitado": "Invitado Apidog"
+          },
+          {
+            "id": 43,
+            "persona": null,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:58:34.095779-03:00",
+            "medio": "qr",
+            "resultado": "permitido",
+            "motivo": "Invitación vigente.",
+            "invitacion": 5,
+            "solicitante": 1,
+            "nombre_invitado": "Invitado Apidog"
+          },
+          {
+            "id": 42,
+            "persona": 1,
+            "acceso": 3,
+            "fecha": "2026-12-04T01:58:32.711115-03:00",
+            "medio": "movil",
+            "resultado": "denegado",
+            "motivo": "Sin autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 41,
+            "persona": 1,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:58:32.236731-03:00",
             "medio": "movil",
             "resultado": "permitido",
             "motivo": "Autorización individual vigente.",
@@ -1448,95 +1532,11 @@
             "nombre_invitado": ""
           },
           {
-            "id": 24,
+            "id": 40,
             "persona": 6,
             "acceso": 1,
-            "fecha": "2026-12-04T01:55:14.372129-03:00",
-            "medio": "movil",
-            "resultado": "permitido",
-            "motivo": "Autorización individual vigente.",
-            "invitacion": null,
-            "solicitante": null,
-            "nombre_invitado": ""
-          },
-          {
-            "id": 23,
-            "persona": 6,
-            "acceso": 1,
-            "fecha": "2026-12-04T01:55:14.369561-03:00",
-            "medio": "movil",
-            "resultado": "permitido",
-            "motivo": "Autorización individual vigente.",
-            "invitacion": null,
-            "solicitante": null,
-            "nombre_invitado": ""
-          },
-          {
-            "id": 22,
-            "persona": 6,
-            "acceso": 1,
-            "fecha": "2026-12-04T01:55:14.366993-03:00",
-            "medio": "movil",
-            "resultado": "permitido",
-            "motivo": "Autorización individual vigente.",
-            "invitacion": null,
-            "solicitante": null,
-            "nombre_invitado": ""
-          },
-          {
-            "id": 21,
-            "persona": 6,
-            "acceso": 1,
-            "fecha": "2026-12-04T01:55:14.364441-03:00",
-            "medio": "movil",
-            "resultado": "permitido",
-            "motivo": "Autorización individual vigente.",
-            "invitacion": null,
-            "solicitante": null,
-            "nombre_invitado": ""
-          },
-          {
-            "id": 20,
-            "persona": 6,
-            "acceso": 1,
-            "fecha": "2026-12-04T01:55:14.361877-03:00",
-            "medio": "movil",
-            "resultado": "permitido",
-            "motivo": "Autorización individual vigente.",
-            "invitacion": null,
-            "solicitante": null,
-            "nombre_invitado": ""
-          },
-          {
-            "id": 19,
-            "persona": 6,
-            "acceso": 1,
-            "fecha": "2026-12-04T01:55:14.359317-03:00",
-            "medio": "movil",
-            "resultado": "permitido",
-            "motivo": "Autorización individual vigente.",
-            "invitacion": null,
-            "solicitante": null,
-            "nombre_invitado": ""
-          },
-          {
-            "id": 18,
-            "persona": 6,
-            "acceso": 1,
-            "fecha": "2026-12-04T01:55:14.356764-03:00",
-            "medio": "movil",
-            "resultado": "permitido",
-            "motivo": "Autorización individual vigente.",
-            "invitacion": null,
-            "solicitante": null,
-            "nombre_invitado": ""
-          },
-          {
-            "id": 17,
-            "persona": 6,
-            "acceso": 1,
-            "fecha": "2026-12-04T01:55:14.354214-03:00",
-            "medio": "movil",
+            "fecha": "2026-12-04T01:58:31.766277-03:00",
+            "medio": "uid",
             "resultado": "permitido",
             "motivo": "Autorización individual vigente.",
             "invitacion": null,
@@ -1557,7 +1557,7 @@
       },
       "status": 200,
       "respuesta": {
-        "count": 36,
+        "count": 59,
         "next": "https://32-197-220-250.sslip.io/api/intentos-acceso/?ordering=fecha&page=2",
         "previous": null,
         "results": [
@@ -1712,43 +1712,97 @@
       },
       "status": 200,
       "respuesta": {
-        "count": 4,
-        "next": null,
+        "count": 14,
+        "next": "https://32-197-220-250.sslip.io/api/auditoria-duracion/?page=2",
         "previous": null,
         "results": [
           {
-            "id": 4,
+            "id": 14,
             "site": 1,
-            "invitation": 1,
+            "invitation": 9,
             "actor": 2,
-            "changed_at": "2026-12-04T01:55:36.091756-03:00",
+            "changed_at": "2026-12-04T02:27:39.203664-03:00",
             "previous_minutes": 30,
             "new_minutes": 60
           },
           {
-            "id": 3,
+            "id": 13,
             "site": 1,
             "invitation": null,
             "actor": 2,
-            "changed_at": "2026-12-04T01:55:27.657407-03:00",
+            "changed_at": "2026-12-04T02:27:30.804666-03:00",
             "previous_minutes": 1,
             "new_minutes": 30
           },
           {
-            "id": 2,
+            "id": 12,
             "site": 1,
             "invitation": null,
             "actor": 2,
-            "changed_at": "2026-12-04T01:55:26.790863-03:00",
+            "changed_at": "2026-12-04T02:27:29.948751-03:00",
             "previous_minutes": 30,
             "new_minutes": 1
           },
           {
-            "id": 1,
+            "id": 11,
             "site": 1,
             "invitation": null,
             "actor": 2,
-            "changed_at": "2026-12-04T01:55:25.066569-03:00",
+            "changed_at": "2026-12-04T02:27:28.234062-03:00",
+            "previous_minutes": 30,
+            "new_minutes": 30
+          },
+          {
+            "id": 10,
+            "site": 1,
+            "invitation": null,
+            "actor": 2,
+            "changed_at": "2026-12-04T01:58:46.661443-03:00",
+            "previous_minutes": 1,
+            "new_minutes": 30
+          },
+          {
+            "id": 9,
+            "site": 1,
+            "invitation": null,
+            "actor": 2,
+            "changed_at": "2026-12-04T01:58:46.188012-03:00",
+            "previous_minutes": 30,
+            "new_minutes": 1
+          },
+          {
+            "id": 8,
+            "site": 1,
+            "invitation": 6,
+            "actor": 2,
+            "changed_at": "2026-12-04T01:58:37.414877-03:00",
+            "previous_minutes": 45,
+            "new_minutes": 60
+          },
+          {
+            "id": 7,
+            "site": 1,
+            "invitation": null,
+            "actor": 2,
+            "changed_at": "2026-12-04T01:58:35.736396-03:00",
+            "previous_minutes": 45,
+            "new_minutes": 30
+          },
+          {
+            "id": 6,
+            "site": 1,
+            "invitation": null,
+            "actor": 2,
+            "changed_at": "2026-12-04T01:58:35.260410-03:00",
+            "previous_minutes": 30,
+            "new_minutes": 45
+          },
+          {
+            "id": 5,
+            "site": 1,
+            "invitation": null,
+            "actor": 2,
+            "changed_at": "2026-12-04T01:58:33.155874-03:00",
             "previous_minutes": 30,
             "new_minutes": 30
           }
@@ -1823,7 +1877,7 @@
       "solicitud": {
         "first_name": "Persona",
         "last_name": "Entrega",
-        "email": "entrega1796360043531035400@example.com"
+        "email": "entrega1796361966656301900@example.com"
       },
       "headers": {
         "Content-Type": "application/json",
@@ -1831,10 +1885,10 @@
       },
       "status": 201,
       "respuesta": {
-        "id": 101,
+        "id": 103,
         "first_name": "Persona",
         "last_name": "Entrega",
-        "email": "entrega1796360043531035400@example.com",
+        "email": "entrega1796361966656301900@example.com",
         "phone": ""
       }
     },
@@ -1843,7 +1897,7 @@
       "metodo": "POST",
       "url": "https://32-197-220-250.sslip.io/api/terrenos/",
       "solicitud": {
-        "name": "Terreno entrega 1796360043531035400",
+        "name": "Terreno entrega 1796361966656301900",
         "administrator": 2
       },
       "headers": {
@@ -1852,8 +1906,8 @@
       },
       "status": 201,
       "respuesta": {
-        "id": 101,
-        "name": "Terreno entrega 1796360043531035400",
+        "id": 103,
+        "name": "Terreno entrega 1796361966656301900",
         "administrator": 2,
         "duracion_invitaciones": 30
       }
@@ -1863,10 +1917,10 @@
       "metodo": "POST",
       "url": "https://32-197-220-250.sslip.io/api/viviendas/",
       "solicitud": {
-        "site": 101,
+        "site": 103,
         "kind": "HOUSE",
         "owner_ids": [
-          101
+          103
         ]
       },
       "headers": {
@@ -1875,17 +1929,17 @@
       },
       "status": 201,
       "respuesta": {
-        "id": 101,
-        "code": "101",
+        "id": 103,
+        "code": "103",
         "reference": null,
         "description": "",
-        "site": 101,
-        "site_name": "Terreno entrega 1796360043531035400",
+        "site": 103,
+        "site_name": "Terreno entrega 1796361966656301900",
         "kind": "HOUSE",
         "kind_label": "Casa",
         "owners": [
           {
-            "id": 101,
+            "id": 103,
             "first_name": "Persona",
             "last_name": "Entrega",
             "can_view_profile": true
@@ -1894,7 +1948,7 @@
         "memberships": [
           {
             "person": {
-              "id": 101,
+              "id": 103,
               "first_name": "Persona",
               "last_name": "Entrega",
               "can_view_profile": true
@@ -1912,10 +1966,10 @@
       "metodo": "POST",
       "url": "https://32-197-220-250.sslip.io/api/puntos-acceso/",
       "solicitud": {
-        "site": 101,
+        "site": 103,
         "name": "Puerta entrega",
         "kind": "DOOR",
-        "dwelling": 101
+        "dwelling": 103
       },
       "headers": {
         "Content-Type": "application/json",
@@ -1923,9 +1977,9 @@
       },
       "status": 201,
       "respuesta": {
-        "id": 101,
-        "site": 101,
-        "dwelling": 101,
+        "id": 103,
+        "site": 103,
+        "dwelling": 103,
         "name": "Puerta entrega",
         "kind": "DOOR",
         "enabled": true
@@ -1934,7 +1988,7 @@
     {
       "prueba": "CRUD editar personas",
       "metodo": "PATCH",
-      "url": "https://32-197-220-250.sslip.io/api/personas/101/",
+      "url": "https://32-197-220-250.sslip.io/api/personas/103/",
       "solicitud": {
         "first_name": "Editada"
       },
@@ -1944,17 +1998,17 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 101,
+        "id": 103,
         "first_name": "Editada",
         "last_name": "Entrega",
-        "email": "entrega1796360043531035400@example.com",
+        "email": "entrega1796361966656301900@example.com",
         "phone": ""
       }
     },
     {
       "prueba": "CRUD detalle personas",
       "metodo": "GET",
-      "url": "https://32-197-220-250.sslip.io/api/personas/101/",
+      "url": "https://32-197-220-250.sslip.io/api/personas/103/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -1962,19 +2016,19 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 101,
+        "id": 103,
         "first_name": "Editada",
         "last_name": "Entrega",
-        "email": "entrega1796360043531035400@example.com",
+        "email": "entrega1796361966656301900@example.com",
         "phone": ""
       }
     },
     {
       "prueba": "CRUD editar terrenos",
       "metodo": "PATCH",
-      "url": "https://32-197-220-250.sslip.io/api/terrenos/101/",
+      "url": "https://32-197-220-250.sslip.io/api/terrenos/103/",
       "solicitud": {
-        "name": "Editado 1796360043531035400"
+        "name": "Editado 1796361966656301900"
       },
       "headers": {
         "Content-Type": "application/json",
@@ -1982,8 +2036,8 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 101,
-        "name": "Editado 1796360043531035400",
+        "id": 103,
+        "name": "Editado 1796361966656301900",
         "administrator": 2,
         "duracion_invitaciones": 30
       }
@@ -1991,7 +2045,7 @@
     {
       "prueba": "CRUD detalle terrenos",
       "metodo": "GET",
-      "url": "https://32-197-220-250.sslip.io/api/terrenos/101/",
+      "url": "https://32-197-220-250.sslip.io/api/terrenos/103/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -1999,8 +2053,8 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 101,
-        "name": "Editado 1796360043531035400",
+        "id": 103,
+        "name": "Editado 1796361966656301900",
         "administrator": 2,
         "duracion_invitaciones": 30
       }
@@ -2008,7 +2062,7 @@
     {
       "prueba": "CRUD editar viviendas",
       "metodo": "PATCH",
-      "url": "https://32-197-220-250.sslip.io/api/viviendas/101/",
+      "url": "https://32-197-220-250.sslip.io/api/viviendas/103/",
       "solicitud": {
         "description": "Editada"
       },
@@ -2018,17 +2072,17 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 101,
-        "code": "101",
+        "id": 103,
+        "code": "103",
         "reference": null,
         "description": "Editada",
-        "site": 101,
-        "site_name": "Editado 1796360043531035400",
+        "site": 103,
+        "site_name": "Editado 1796361966656301900",
         "kind": "HOUSE",
         "kind_label": "Casa",
         "owners": [
           {
-            "id": 101,
+            "id": 103,
             "first_name": "Editada",
             "last_name": "Entrega",
             "can_view_profile": true
@@ -2037,7 +2091,7 @@
         "memberships": [
           {
             "person": {
-              "id": 101,
+              "id": 103,
               "first_name": "Editada",
               "last_name": "Entrega",
               "can_view_profile": true
@@ -2053,7 +2107,7 @@
     {
       "prueba": "CRUD detalle viviendas",
       "metodo": "GET",
-      "url": "https://32-197-220-250.sslip.io/api/viviendas/101/",
+      "url": "https://32-197-220-250.sslip.io/api/viviendas/103/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -2061,17 +2115,17 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 101,
-        "code": "101",
+        "id": 103,
+        "code": "103",
         "reference": null,
         "description": "Editada",
-        "site": 101,
-        "site_name": "Editado 1796360043531035400",
+        "site": 103,
+        "site_name": "Editado 1796361966656301900",
         "kind": "HOUSE",
         "kind_label": "Casa",
         "owners": [
           {
-            "id": 101,
+            "id": 103,
             "first_name": "Editada",
             "last_name": "Entrega",
             "can_view_profile": true
@@ -2080,7 +2134,7 @@
         "memberships": [
           {
             "person": {
-              "id": 101,
+              "id": 103,
               "first_name": "Editada",
               "last_name": "Entrega",
               "can_view_profile": true
@@ -2096,7 +2150,7 @@
     {
       "prueba": "CRUD editar puntos-acceso",
       "metodo": "PATCH",
-      "url": "https://32-197-220-250.sslip.io/api/puntos-acceso/101/",
+      "url": "https://32-197-220-250.sslip.io/api/puntos-acceso/103/",
       "solicitud": {
         "name": "Puerta editada"
       },
@@ -2106,9 +2160,9 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 101,
-        "site": 101,
-        "dwelling": 101,
+        "id": 103,
+        "site": 103,
+        "dwelling": 103,
         "name": "Puerta editada",
         "kind": "DOOR",
         "enabled": true
@@ -2117,7 +2171,7 @@
     {
       "prueba": "CRUD detalle puntos-acceso",
       "metodo": "GET",
-      "url": "https://32-197-220-250.sslip.io/api/puntos-acceso/101/",
+      "url": "https://32-197-220-250.sslip.io/api/puntos-acceso/103/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -2125,9 +2179,9 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 101,
-        "site": 101,
-        "dwelling": 101,
+        "id": 103,
+        "site": 103,
+        "dwelling": 103,
         "name": "Puerta editada",
         "kind": "DOOR",
         "enabled": true
@@ -2136,7 +2190,7 @@
     {
       "prueba": "Asignación válida",
       "metodo": "POST",
-      "url": "https://32-197-220-250.sslip.io/api/viviendas/101/asignaciones/",
+      "url": "https://32-197-220-250.sslip.io/api/viviendas/103/asignaciones/",
       "solicitud": {
         "person": 6,
         "role": "TENANT"
@@ -2162,7 +2216,7 @@
     {
       "prueba": "Asignación duplicada",
       "metodo": "POST",
-      "url": "https://32-197-220-250.sslip.io/api/viviendas/101/asignaciones/",
+      "url": "https://32-197-220-250.sslip.io/api/viviendas/103/asignaciones/",
       "solicitud": {
         "person": 6,
         "role": "TENANT"
@@ -2179,7 +2233,7 @@
     {
       "prueba": "Asignación sin autoridad",
       "metodo": "POST",
-      "url": "https://32-197-220-250.sslip.io/api/viviendas/101/asignaciones/",
+      "url": "https://32-197-220-250.sslip.io/api/viviendas/103/asignaciones/",
       "solicitud": {
         "person": 6,
         "role": "TENANT"
@@ -2196,7 +2250,7 @@
     {
       "prueba": "Borrado protegido",
       "metodo": "DELETE",
-      "url": "https://32-197-220-250.sslip.io/api/terrenos/101/",
+      "url": "https://32-197-220-250.sslip.io/api/terrenos/103/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -2210,7 +2264,7 @@
     {
       "prueba": "CRUD eliminar puntos-acceso",
       "metodo": "DELETE",
-      "url": "https://32-197-220-250.sslip.io/api/puntos-acceso/101/",
+      "url": "https://32-197-220-250.sslip.io/api/puntos-acceso/103/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -2222,7 +2276,7 @@
     {
       "prueba": "CRUD eliminar viviendas",
       "metodo": "DELETE",
-      "url": "https://32-197-220-250.sslip.io/api/viviendas/101/",
+      "url": "https://32-197-220-250.sslip.io/api/viviendas/103/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -2234,7 +2288,7 @@
     {
       "prueba": "CRUD eliminar terrenos",
       "metodo": "DELETE",
-      "url": "https://32-197-220-250.sslip.io/api/terrenos/101/",
+      "url": "https://32-197-220-250.sslip.io/api/terrenos/103/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -2246,7 +2300,7 @@
     {
       "prueba": "CRUD eliminar personas",
       "metodo": "DELETE",
-      "url": "https://32-197-220-250.sslip.io/api/personas/101/",
+      "url": "https://32-197-220-250.sslip.io/api/personas/103/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -2268,7 +2322,7 @@
       },
       "status": 201,
       "respuesta": {
-        "intento_id": 37,
+        "intento_id": 60,
         "resultado": "denegado",
         "motivo": "Invitación vencida."
       }
@@ -2276,7 +2330,7 @@
     {
       "prueba": "QR vencido - registro persistido",
       "metodo": "GET",
-      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/37/",
+      "url": "https://32-197-220-250.sslip.io/api/intentos-acceso/60/",
       "solicitud": null,
       "headers": {
         "Content-Type": "application/json",
@@ -2284,14 +2338,14 @@
       },
       "status": 200,
       "respuesta": {
-        "id": 37,
+        "id": 60,
         "persona": null,
         "acceso": 1,
-        "fecha": "2026-12-04T01:56:29.659252-03:00",
+        "fecha": "2026-12-04T02:28:32.809114-03:00",
         "medio": "qr",
         "resultado": "denegado",
         "motivo": "Invitación vencida.",
-        "invitacion": 2,
+        "invitacion": 10,
         "solicitante": 1,
         "nombre_invitado": "Invitado Prueba"
       }
@@ -2299,7 +2353,7 @@
     {
       "prueba": "No reactivar QR vencido",
       "metodo": "PATCH",
-      "url": "https://32-197-220-250.sslip.io/api/invitaciones/2/duracion/",
+      "url": "https://32-197-220-250.sslip.io/api/invitaciones/10/duracion/",
       "solicitud": {
         "duracion_minutos": 120
       },

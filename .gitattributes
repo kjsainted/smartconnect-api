@@ -7,3 +7,5 @@
 *.md text eol=lf
 *.json text eol=lf
 docs/entrega-1.md export-subst
+*.pdf binary
+*.png binary

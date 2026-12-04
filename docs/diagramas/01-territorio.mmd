@@ -1,0 +1,9 @@
+erDiagram
+direction TB
+CUENTA |o--o| PERSONA : identifica
+PERSONA |o--o{ PERSONA : registra
+PERSONA ||--o{ TERRENO : administra
+TERRENO ||--o{ VIVIENDA : contiene
+PERSONA ||--o{ PARTICIPACION : participa
+VIVIENDA ||--o{ PARTICIPACION : vincula
+PERSONA |o--o{ PARTICIPACION : asigna

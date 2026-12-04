@@ -103,7 +103,7 @@ Remove-Item Env:DJANGO_TESTING
 Remove-Item Env:DJANGO_TEST_DATABASE
 ```
 
-**33 pruebas** en [SQLite](docs/evidencias/tests-sqlite.txt) y [PostgreSQL AWS](docs/evidencias/tests-postgresql.txt), incluida concurrencia con clientes/conexiones independientes. SQLite usa archivo de pruebas en disco. La CI valida ambos motores.
+**34 pruebas** en [SQLite](docs/evidencias/tests-sqlite.txt) y [PostgreSQL AWS](docs/evidencias/tests-postgresql.txt), incluida concurrencia con clientes/conexiones independientes. SQLite usa archivo de pruebas en disco. El workflow está configurado para ambos motores. GitHub Actions no inició sus jobs por un bloqueo de facturación de la cuenta; los resultados publicados corresponden a ejecuciones reales en local y AWS.
 
 `scripts/verify_api.py` ejecuta 80 solicitudes reales, concurrencia y vencimiento, leyendo `SMARTCONNECT_PASSWORD` y `SMARTCONNECT_READER_KEY_FILE` (o `SMARTCONNECT_READER_KEY`) del entorno. Ejemplo: `python scripts/verify_api.py --base-url https://32-197-220-250.sslip.io --output docs/evidencias/aws.json`. La evidencia redacta credenciales. Usa datos ficticios y limpia los registros del CRUD.
 
@@ -113,3 +113,5 @@ Remove-Item Env:DJANGO_TEST_DATABASE
 
 [Captura API](docs/evidencias/aws-info.png) · [captura interfaz](docs/evidencias/aws-interfaz.png).
 Se conservan migraciones y evidencias de avances anteriores. Para el cierre usa la colección nueva; las antiguas pueden esperar listas sin paginar.
+
+Para regenerar el informe: instala requirements-docs.txt y ejecuta `python scripts/build_report.py`. Los diagramas fuente Mermaid y sus renders están en docs/diagramas/. Actualiza docs/report_metadata.json al confirmar los aportes y la revisión del compañero.

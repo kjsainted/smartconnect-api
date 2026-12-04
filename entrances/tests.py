@@ -11,7 +11,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
 from django.core.cache import cache
 from django.core.management import call_command
-from django.db import close_old_connections
+from django.db import close_old_connections, connections
 from django.test import TransactionTestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase, APIClient
@@ -253,7 +253,7 @@ class ConcurrentRedemptionTests(TransactionTestCase):
                 response = APIClient().post("/api/accesos/invitacion/", {"codigo_qr": invitation.code, "acceso": access.pk}, format="json")
                 return response.status_code, response.data["resultado"]
             finally:
-                close_old_connections()
+                connections.close_all()
         with ThreadPoolExecutor(max_workers=2) as pool:
             results = list(pool.map(lambda _: request(), range(2)))
         self.assertCountEqual(results, [(201, "permitido"), (201, "denegado")])

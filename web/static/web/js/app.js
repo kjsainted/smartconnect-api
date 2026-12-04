@@ -36,7 +36,15 @@ const MODULES = {
       ["Participación por persona",h.memberships.map(m => personName(m.person) + " · " + m.role_label +
         (m.assigned_by ? " · Asignó la persona con ID " + m.assigned_by : "") + (m.since ? " · Desde " + m.since : "")).join("\n")]]
   },
-  credentials: {plural:"Credenciales",state:"proximamente"},
+  credentials: {
+    endpoint:"/api/credenciales/", singular:"credencial", plural:"Credenciales", state:"activo",
+    fields:[{name:"uid",label:"UID de la tarjeta",type:"text",required:true,max:128},
+      {name:"person",label:"Titular",type:"select",required:true,optionsUrl:"/api/personas/",optionLabel:personName},
+      {name:"active",label:"Estado",type:"select",required:true,options:[{id:"true",name:"Activa"},{id:"false",name:"Bloqueada"}]}],
+    title:c=>c.uid, short:c=>c.active ? "Activa" : "Bloqueada",
+    summary:c=>["Titular · ID "+c.person],
+    detail:c=>[["ID",c.id],["UID",c.uid],["Titular",c.person],["Estado",c.active ? "Activa" : "Bloqueada"]]
+  },
   sites: {
     endpoint:"/api/terrenos/", singular:"terreno", plural:"Terrenos", state:"activo",
     fields:[{name:"name",label:"Nombre",type:"text",required:true,max:100},
@@ -70,14 +78,15 @@ const viewer = Number(stage.dataset.person);
 const managedSites = new Set(JSON.parse($("managed-sites").textContent));
 function ownLink(home) { return home.memberships.find(link => link.person.id === viewer); }
 function canAssign(home) { return managedSites.has(home.site) || ownLink(home)?.role === "ADMIN_OWNER"; }
-function canCreate() { return staff || (["housing","accessPoints"].includes(state.module) && managedSites.size > 0); }
+function canCreate() { return state.module === "sites" ? staff : managedSites.size > 0; }
 function canEdit(record) {
   if (!record) return false;
-  if (staff || state.module === "people") return true;
+  if (state.module === "people") return record.id === viewer || managedSites.size > 0;
+  if (state.module === "credentials") return managedSites.size > 0;
   if (state.module === "housing") return canAssign(record);
   return managedSites.has(state.module === "sites" ? record.id : record.site);
 }
-function canDelete(record) { return canEdit(record) && (state.module !== "people" || staff); }
+function canDelete(record) { return canEdit(record) && (state.module !== "people" || managedSites.size > 0); }
 function announce(message) {
   clearTimeout(feedbackTimer);
   const status = panel.open ? panel.querySelector('[role="status"]') : $("feedback");

@@ -4,7 +4,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 from dotenv import load_dotenv
-load_dotenv(BASE_DIR / ".env")
+load_dotenv(BASE_DIR / ".env", interpolate=False)
 from django.core.exceptions import ImproperlyConfigured
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")

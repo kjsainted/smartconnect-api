@@ -1,0 +1,14 @@
+{
+  "error": null,
+  "requests": {
+    "total": 82,
+    "pending": 0,
+    "failed": 0
+  },
+  "assertions": {
+    "total": 115,
+    "pending": 0,
+    "failed": 0
+  },
+  "failures": []
+}

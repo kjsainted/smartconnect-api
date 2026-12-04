@@ -416,7 +416,7 @@ async function showForm(editing) {
           const option=element("option",field.optionLabel ? field.optionLabel(item) : item.name);
           option.value=item.id; select.append(option);
         }
-        select.value=record[field.name] || "";
+        select.value=record[field.name] ?? "";
         group.append(label,select);
       } else {
         const label=element("label",field.label); label.htmlFor=fieldId;

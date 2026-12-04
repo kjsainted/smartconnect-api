@@ -9,3 +9,12 @@ __pycache__/
 .idea/
 Thumbs.db
 .DS_Store
+
+.env
+.env.*
+!.env.example
+staticfiles/
+*.log
+.reader-key
+*.sqlite3*
+__pycache__/

@@ -12,7 +12,11 @@ from people.models import Person
 class MembershipTests(APITestCase):
     def setUp(self):
         call_command("seed_demo", stdout=StringIO())
-        self.client.force_authenticate(get_user_model().objects.create_user("gestion-test", is_staff=True))
+        account = get_user_model().objects.create_user("gestion-test", is_staff=True)
+        administrator = Person.objects.get(email="demo2@example.com")
+        administrator.user = account
+        administrator.save(update_fields=["user"])
+        self.client.force_authenticate(account)
         self.home = Dwelling.objects.get(reference="A-101")
         self.url = f"/api/viviendas/{self.home.pk}/"
 

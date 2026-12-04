@@ -134,6 +134,11 @@ async function request(url, method="GET", data) {
     err.fields = payload;
     throw err;
   }
+  if (Array.isArray(payload.results)) {
+    const rows = payload.results;
+    if (payload.next) { const next = await request(payload.next); rows.push(...(next.people || next)); }
+    return payload.roles ? {people: rows, roles: payload.roles} : rows;
+  }
   return payload;
 }
 function nav() {

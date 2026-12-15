@@ -6,41 +6,78 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SmartConnect · Acceso a viviendas</title>
   <link rel="icon" href="{% static 'web/img/logo.svg' %}" type="image/svg+xml">
-  <link rel="stylesheet" href="{% static 'web/css/tokens.css' %}?v=final-1">
-  <link rel="stylesheet" href="{% static 'web/css/layout.css' %}?v=final-1">
-  <script type="module" src="{% static 'web/js/app.js' %}?v=final-1"></script>
+  <link rel="stylesheet" href="{% static 'web/css/tokens.css' %}?v=panel-1">
+  <link rel="stylesheet" href="{% static 'web/css/layout.css' %}?v=panel-1">
+  <script type="module" src="{% static 'web/js/app.js' %}?v=panel-1"></script>
 </head>
 <body>
   {{ managed_sites|json_script:"managed-sites" }}
-  <main class="stage" id="stage" data-staff="{{ user.is_staff|yesno:'true,false' }}" data-person="{{ person_id }}">
-    <pre class="ascii-pattern" aria-hidden="true"></pre>
-    <div class="module-figure" aria-hidden="true">
-      <pre></pre>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>SmartConnect
+      <button id="menu" aria-label="Menú principal" aria-expanded="false" aria-controls="navigation" data-icon="menu"></button>
     </div>
-    <nav id="nav" aria-label="Navegación principal"></nav>
-    <div class="motto"><strong>SmartConnect</strong><span>Acceso a viviendas</span></div>
-    <div class="meta"><span>Entrega final</span><span>TI3041 · Unidad 3</span><span id="connection" role="status">Conectando…</span></div>
-    <header class="hero">
-      <span id="module-label" class="tag">MÓDULO · PERSONAS</span>
-      <h1 id="title">Personas</h1>
-      <button id="create" class="pill">Nueva persona</button>
+    <div id="navigation">
+      <nav id="nav" aria-label="Navegación principal">
+        <span class="group-title">Administración</span>
+        <a href="#people" data-icon="people">Personas</a>
+        <a href="#housing" data-icon="housing">Viviendas</a>
+        <a href="#sites" data-icon="sites">Terrenos</a>
+        <a href="#accessPoints" data-icon="accessPoints">Puntos de acceso</a>
+        <a href="#credentials" data-icon="credentials">Credenciales</a>
+        <span class="group-title">Actividad</span>
+        <a href="#history" data-icon="history">Historial</a>
+        <a href="#invitations" data-icon="invitations">Invitaciones</a>
+      </nav>
+      <div class="utilities">
+        <a href="/api/" target="_blank" rel="noopener" data-icon="code">API</a>
+        {% if user.is_staff %}<a href="/admin/" target="_blank" rel="noopener" data-icon="settings">Django Admin</a>{% endif %}
+      </div>
+      <div class="account">
+        <div><strong>{{ user.username }}</strong><span id="connection" role="status">Conectando…</span></div>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+          <button class="icon-button" aria-label="Cerrar sesión" title="Cerrar sesión" data-icon="logout"></button>
+        </form>
+      </div>
+    </div>
+  </aside>
+  <main id="stage" data-staff="{{ user.is_staff|yesno:'true,false' }}" data-person="{{ person_id }}" data-username="{{ user.username }}">
+    <header class="hero" id="hero">
+      <pre class="ascii-pattern" aria-hidden="true"></pre>
+      <div class="module-figure" aria-hidden="true"><pre></pre></div>
+      <div class="heading">
+        <span class="group-title" id="module-label">Administración</span>
+        <h1 id="title">Personas</h1>
+      </div>
+      <button id="theme" class="icon-button" aria-label="Activar tema claro"></button>
     </header>
-    <section id="cards" aria-label="Registros"></section>
-    <div id="caption" aria-live="polite">Cargando…</div>
-    <div class="carousel-tools" role="group" aria-label="Recorrer registros">
-      <button id="previous" aria-label="Registro anterior" title="Registro anterior (←)">←</button>
-      <button id="next" aria-label="Registro siguiente" title="Registro siguiente (→)">→</button>
+    <div class="workspace">
+      <div class="toolbar">
+        <label class="search" data-icon="search" id="search-box">
+          <input id="search" type="search" autocomplete="off" aria-label="Buscar registros">
+        </label>
+        <div class="filters" id="filters" hidden></div>
+        <div id="modes" role="group" aria-label="Vista de registros">
+          <button id="list-mode" data-icon="list" aria-pressed="true" aria-label="Lista" title="Lista"></button>
+          <button id="card-mode" data-icon="cards" aria-pressed="false" aria-label="Tarjetas" title="Tarjetas"></button>
+        </div>
+        <button class="primary" id="create" data-icon="add" hidden><span></span></button>
+      </div>
+      <section aria-label="Registros" id="records" aria-busy="true">
+        <table id="results"><thead></thead><tbody></tbody></table>
+        <div id="cards" hidden></div>
+        <div id="empty" role="status">Cargando…</div>
+        <div class="pagination" id="pagination" hidden>
+          <span id="caption" aria-live="polite"></span>
+          <div class="carousel-tools">
+            <button id="previous" class="icon-button" data-icon="left" aria-label="Anterior"></button>
+            <button id="next" class="icon-button" data-icon="right" aria-label="Siguiente"></button>
+          </div>
+        </div>
+      </section>
     </div>
     <dialog id="panel" aria-labelledby="panel-title" hidden></dialog>
     <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
-    <div id="actions" aria-label="Acciones del registro">
-      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Salir · {{ user.username }}</button></form>
-      <button id="edit">Editar</button><button id="delete">Eliminar</button>
-      <a id="json" target="_blank" rel="noopener">Ver JSON en la API</a>
-      <button id="copy">Copiar ID</button><a href="/admin/" target="_blank" rel="noopener">Admin de Django</a>
-    </div>
-    <button id="theme" aria-label="Activar tema claro" title="Activar tema claro"><span aria-hidden="true"></span></button>
-    <span class="logo" aria-hidden="true"></span>
   </main>
 </body>
 </html>

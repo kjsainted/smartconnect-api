@@ -42,6 +42,12 @@ En Linux crea y activa un venv con Python 3.12 y usa `python` en los comandos. `
 
 La clave aleatoria del lector se escribe en `.reader-key`; se envía como `X-Device-Key: <id>.<secreto>`. La BD conserva su hash y el lector queda ligado al Portón norte. UID ficticias locales: `DEMO-LIA-ACTIVA`, `DEMO-LIA-BLOQUEADA`, `DEMO-LUZ-ACTIVA`. En AWS el archivo permanece en el volumen privado `demo_state`.
 
+## Panel web
+
+En **Personas**, busca por nombre, correo o ID. La búsqueda ignora tildes y mayúsculas. Usa `#2` para encontrar el registro con ID 2. Puedes alternar entre lista y tarjetas. Cada registro reúne las acciones disponibles para tu cuenta y el borrado exige confirmación.
+
+En **Historial**, filtra por medio o resultado y ordena los intentos por fecha. En **Invitaciones**, confirma tu contraseña para obtener un JWT que se conserva en memoria hasta recargar la pestaña. Solo aparecen puntos habilitados donde puedes invitar. Abre una invitación vigente para descargar el QR o revocarlo. Quien administra el terreno también puede ajustar la duración.
+
 ## API y permisos
 
 [Contrato completo](docs/api-final.md). JWT se obtiene en `POST /api/token/` y renueva en `POST /api/token/refresh/`. Usa `Authorization: Bearer <access>`. La web usa sesión Django/CSRF; móvil e invitaciones exigen JWT. El lector exige clave de dispositivo aunque se envíe un JWT.
@@ -80,7 +86,7 @@ Todas las colecciones usan `page`, `page_size` (10 por defecto, máximo 100), `c
 | Personas | id, first_name, last_name | id | search por nombres |
 | Terrenos | id, name | id | search por nombre |
 | Viviendas | id, description, kind, site | id | search por descripción/referencia |
-| Puntos | id, name, kind, site, enabled | id | search por nombre |
+| Puntos | id, name, kind, site, enabled | id | search por nombre, `para_invitar=1` para los habilitados que admite la cuenta |
 | Historial | id, fecha, resultado, medio, acceso | -fecha,-id | persona, acceso, resultado, medio, desde, hasta |
 | Invitaciones | id, issued_at, expires_at, guest_name | -issued_at,-id | estado |
 | RFID | id, uid, active | id | Sin filtros extra |
@@ -103,7 +109,7 @@ Remove-Item Env:DJANGO_TESTING
 Remove-Item Env:DJANGO_TEST_DATABASE
 ```
 
-**34 pruebas** en [SQLite](docs/evidencias/tests-sqlite.txt) y [PostgreSQL AWS](docs/evidencias/tests-postgresql.txt), incluida concurrencia con clientes/conexiones independientes. SQLite usa archivo de pruebas en disco. El workflow está configurado para ambos motores. GitHub Actions no inició sus jobs por un bloqueo de facturación de la cuenta; los resultados publicados corresponden a ejecuciones reales en local y AWS.
+La versión del panel suma una prueba de permisos para el selector de invitaciones, con 35 pruebas en total. La entrega anterior registró **34 pruebas** en [SQLite](docs/evidencias/tests-sqlite.txt) y [PostgreSQL AWS](docs/evidencias/tests-postgresql.txt), incluida concurrencia con clientes/conexiones independientes. SQLite usa archivo de pruebas en disco. El workflow está configurado para ambos motores. GitHub Actions no inició sus jobs por un bloqueo de facturación de la cuenta; los resultados publicados corresponden a ejecuciones reales en local y AWS.
 
 `scripts/verify_api.py` ejecuta 80 solicitudes reales, concurrencia y vencimiento, leyendo `SMARTCONNECT_PASSWORD` y `SMARTCONNECT_READER_KEY_FILE` (o `SMARTCONNECT_READER_KEY`) del entorno. Ejemplo: `python scripts/verify_api.py --base-url https://32-197-220-250.sslip.io --output docs/evidencias/aws.json`. La evidencia redacta credenciales. Usa datos ficticios y limpia los registros del CRUD.
 

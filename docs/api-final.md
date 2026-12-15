@@ -22,6 +22,8 @@ Cada colección tiene GET y POST. Cada detalle `/{id}/` tiene GET, PUT, PATCH y 
 | /api/viviendas/ | site, kind HOUSE/APARTMENT, owner_ids no vacíos; description opcional | Administrador o propietario administrador modifica; participantes y operador territorial consultan. |
 | /api/puntos-acceso/ | site, name, kind GATE/DOOR; dwelling opcional, enabled booleano | Administrador gestiona; residentes autorizados y operador consultan dentro del ámbito. |
 
+`GET /api/puntos-acceso/?para_invitar=1` lista solo los puntos habilitados donde la cuenta puede invitar. Admite paginación, búsqueda y orden. Al crear la invitación se vuelve a verificar el permiso.
+
 Ejemplo `POST /api/puntos-acceso/`: `{"site":1,"name":"Puerta peatonal","kind":"DOOR","enabled":true}` → 201, objeto con id/site/dwelling/name/kind/enabled. Una puerta particular debe pertenecer al mismo terreno que la vivienda. Trasladar un punto desactiva autorizaciones anteriores. Las invitaciones conservan el terreno de emisión y no son válidas si el punto cambia de terreno.
 
 Nombres ≥3; integridad protegida por FK y validación. Al eliminar una vivienda sin puntos/eventos incompatibles se eliminan participaciones; al intentar eliminar personas, terrenos o puntos referenciados por historial/invitaciones se devuelve 400.

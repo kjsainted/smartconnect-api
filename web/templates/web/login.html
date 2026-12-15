@@ -3,15 +3,22 @@
 <html lang="es-CL"><head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ingresar · SmartConnect</title>
+  <link rel="icon" href="{% static 'web/img/logo.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'web/css/tokens.css' %}?v=panel-1">
   <style>
-    :root { color-scheme: dark; font: 1rem/1.5 Inter, system-ui, sans-serif; background: #17191c; color: #f0f1f2 }
-    body { min-height: 95vh; display: grid; place-items: center; margin: 0 }
-    main { width: min(22rem, 85vw) } img { width: 3rem } h1 { margin: .5rem 0 1.5rem }
-    label, input { display: block } input, button { box-sizing: border-box; width: 100%; padding: .75rem; font: inherit; border-radius: .5rem }
-    input { margin: .25rem 0 1rem; border: 1px solid #8a8d92 } button { background: #fafafa; color: #16191c; cursor: pointer }
+    body { min-height:100dvh; display:grid; place-items:center; margin:0; background:var(--surface); color:var(--ink); font:1rem/1.5 var(--fuente) }
+    main { width:min(22rem, 85vw) }
+    h1 { display:flex; align-items:center; gap:12px; letter-spacing:-.055em; margin:0 0 2rem }
+    h1::before { content:""; width:46px; height:46px; background:var(--accent); mask:url("{% static 'web/img/logo.svg' %}") center/contain no-repeat }
+    label, input { display:block }
+    input, button { box-sizing:border-box; width:100%; padding:.75rem; font:inherit; border-radius:.5rem }
+    input { margin:.25rem 0 1rem; border:1px solid var(--muted); color:var(--ink); background:var(--raised) }
+    button { margin-top:.5rem; background:var(--accent); color:var(--side); cursor:pointer; border:0; font-weight:650 }
+    :focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+    [role=alert] { color:var(--negative) }
   </style>
 </head><body><main>
-  <img src="{% static 'web/img/logo.svg' %}" alt=""><h1>SmartConnect</h1>
+  <h1>SmartConnect</h1>
   <form method="post">{% csrf_token %}
     {% if form.errors %}<p role="alert">Revisa el usuario y la contraseña.</p>{% endif %}
     <label for="id_username">Usuario</label>{{ form.username }}

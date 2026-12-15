@@ -9,7 +9,7 @@ from rest_framework.response import Response
 from config.viewsets import ScopedViewSet
 from people.models import Person
 from .models import AccessPoint, Dwelling, DwellingMembership, Site
-from .scope import visible_sites, visible_people, managed_sites
+from .scope import invitation_points, visible_sites, visible_people, managed_sites
 from config.pagination import StandardPagination
 from .serializers import (
     AccessPointSerializer, AuthorizationSerializer, AssignmentSerializer, DwellingSerializer, MembershipSerializer, SiteSerializer,
@@ -132,6 +132,8 @@ class AccessPointViewSet(ScopedViewSet):
 
     def scoped(self, queryset, *, write):
         user = self.request.user
+        if self.action == "list" and self.request.query_params.get("para_invitar") == "1":
+            return queryset.filter(enabled=True, pk__in=invitation_points(user))
         allowed = Q(site__administrator__user=user)
         if not write:
             allowed |= Q(site__operators__person__user=user) | Q(grants__person__user=user, grants__active=True) | Q(dwelling__memberships__person__user=user) | Q(

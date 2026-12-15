@@ -116,6 +116,20 @@ class FinalAPITests(APITestCase):
         self.assertEqual(self.client.post("/api/invitaciones/", {"nombre_invitado": "Amigo Uno", "acceso": self.door.pk}).status_code, 403)
         self.assertEqual(self.client.post("/api/invitaciones/", {"nombre_invitado": "Amigo Uno", "acceso": self.gate.pk, "duracion_minutos": 999}).status_code, 400)
 
+    def test_invitation_picker_only_lists_enabled_points_with_authority(self):
+        url = "/api/puntos-acceso/?para_invitar=1"
+        for person, expected in [(self.lia, [self.gate.pk]), (self.teo, []), (self.worker, [])]:
+            self.jwt(person)
+            rows = self.client.get(url).data["results"]
+            self.assertEqual([row["id"] for row in rows], expected)
+        self.jwt(self.admin)
+        AccessPoint.objects.filter(pk=self.gate.pk).update(enabled=False)
+        ids = {row["id"] for row in self.client.get(url).data["results"]}
+        self.assertIn(self.door.pk, ids)
+        self.assertNotIn(self.gate.pk, ids)
+        self.assertNotIn(self.foreign.pk, ids)
+        self.assertIn(self.gate.pk, {row["id"] for row in self.client.get("/api/puntos-acceso/").data["results"]})
+
     def test_default_adjustment_audit_and_original_code(self):
         first = self.invite()
         row = Invitation.objects.get(pk=first["id"])

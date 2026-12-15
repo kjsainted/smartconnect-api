@@ -1,6 +1,6 @@
-from django.db.models import Q
+from django.db.models import F, Q
 from people.models import Person
-from .models import Site, DwellingMembership
+from .models import AccessPoint, Site, DwellingMembership
 
 
 def person_for(user):
@@ -30,14 +30,19 @@ def visible_people(user, write=False):
     ).distinct()
 
 
-def can_invite(user, access):
+def invitation_points(user):
+    """Puntos que la cuenta puede autorizar, antes de comprobar si están habilitados."""
     person = person_for(user)
     if not person:
-        return False
-    if access.site.administrator_id == person.pk:
-        return True
-    homes = person.dwelling_links.filter(role=DwellingMembership.Role.ADMIN_OWNER,
-                                         dwelling__site_id=access.site_id)
-    if access.dwelling_id:
-        homes = homes.filter(dwelling_id=access.dwelling_id)
-    return homes.exists() and access.grants.filter(person=person, active=True).exists()
+        return AccessPoint.objects.none()
+    homes = person.dwelling_links.filter(role=DwellingMembership.Role.ADMIN_OWNER)
+    common = Q(dwelling__isnull=True, site_id__in=homes.values("dwelling__site_id"))
+    private = Q(dwelling__site_id=F("site_id"), dwelling_id__in=homes.values("dwelling_id"))
+    authorized = Q(grants__person=person, grants__active=True)
+    return AccessPoint.objects.filter(
+        Q(site__administrator=person) | (authorized & (common | private))
+    ).distinct()
+
+
+def can_invite(user, access):
+    return invitation_points(user).filter(pk=access.pk).exists()

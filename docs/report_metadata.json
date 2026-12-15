@@ -1,0 +1,17 @@
+{
+  "title": "SmartConnect · Informe técnico final",
+  "authors": [
+    "Keoni Vergara",
+    "Marcos Ortiz"
+  ],
+  "section": "TI3041-P2-C1",
+  "teacher": "Javier Ahumada",
+  "date": "4 de diciembre de 2026",
+  "repo": "https://github.com/kjsainted/smartconnect-api",
+  "branch": "feat/entrega-final",
+  "code_commit": "eaa2e70dadda6b59d177a8e6f595ca8a5726c77f",
+  "pr": "https://github.com/kjsainted/smartconnect-api/pull/11",
+  "aws": "https://32-197-220-250.sslip.io",
+  "contributions": null,
+  "peer_review": "Pendiente de revisión de Marcos Ortiz en el PR #11."
+}

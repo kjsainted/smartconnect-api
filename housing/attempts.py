@@ -6,6 +6,7 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
 from .models import AccessAttempt, AccessPoint
+from config.pagination import StandardPagination, StableOrderingFilter
 
 
 class AttemptInput(serializers.Serializer):
@@ -15,6 +16,7 @@ class AttemptInput(serializers.Serializer):
 class HistoryFilters(serializers.Serializer):
     persona = serializers.IntegerField(min_value=1, max_value=2**63 - 1, required=False)
     acceso = serializers.IntegerField(min_value=1, max_value=2**63 - 1, required=False)
+    medio = serializers.ChoiceField(choices=["uid", "movil", "qr"], required=False)
     resultado = serializers.ChoiceField(choices=AccessAttempt.Result.choices, required=False)
     desde = serializers.DateField(required=False)
     hasta = serializers.DateField(required=False)
@@ -28,7 +30,7 @@ class HistoryFilters(serializers.Serializer):
 class AttemptOutput(serializers.ModelSerializer):
     class Meta:
         model = AccessAttempt
-        fields = ("id", "persona", "acceso", "fecha", "resultado", "motivo")
+        fields = ("id", "persona", "acceso", "fecha", "medio", "resultado", "motivo", "invitacion", "solicitante", "nombre_invitado")
 
 
 class HistoryPagination(PageNumberPagination):
@@ -38,7 +40,10 @@ class HistoryPagination(PageNumberPagination):
 class AccessAttemptViewSet(viewsets.GenericViewSet):
     lookup_value_regex = r"[0-9]+"
     serializer_class = AttemptOutput
-    pagination_class = HistoryPagination
+    pagination_class = StandardPagination
+    filter_backends = [StableOrderingFilter]
+    ordering_fields = ["id", "fecha", "resultado", "medio", "acceso"]
+    ordering = ["-fecha", "-id"]
 
     def check_permissions(self, request):
         super().check_permissions(request)
@@ -58,7 +63,7 @@ class AccessAttemptViewSet(viewsets.GenericViewSet):
         return AccessAttempt.objects.filter(persona=person)
 
     def list(self, request):
-        records = self.get_queryset()
+        records = self.filter_queryset(self.get_queryset())
         form = HistoryFilters(data=request.query_params)
         form.is_valid(raise_exception=True)
         filters = dict(form.validated_data)
@@ -92,4 +97,10 @@ class AccessAttemptViewSet(viewsets.GenericViewSet):
             reason = "Sin autorización individual vigente."
         record = AccessAttempt.objects.create(persona=person, acceso=access, site_id=access.site_id,
                                               resultado=result, motivo=reason)
+        return Response(self.get_serializer(record).data, status=status.HTTP_201_CREATED)    def create(self, request):
+        from entrances.serializers import MobileInput
+        from entrances.services import mobile_attempt
+        form = MobileInput(data=request.data)
+        form.is_valid(raise_exception=True)
+        record = mobile_attempt(request.user, form.validated_data["acceso"])
         return Response(self.get_serializer(record).data, status=status.HTTP_201_CREATED)

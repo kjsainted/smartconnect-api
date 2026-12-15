@@ -38,12 +38,12 @@ class AvanceDosTests(APITestCase):
 
     def test_scope_limits_list_detail_and_update(self):
         self.login()
-        visible = self.client.get("/api/viviendas/").data
+        visible = self.client.get("/api/viviendas/").data["results"]
         self.assertEqual({d["reference"] for d in visible}, {"A-101", "A-102", "B-201"})
         self.assertEqual(self.client.get(f"/api/viviendas/{Dwelling.objects.get(reference='B-202').pk}/").status_code, 403)
         result = self.client.patch(f"/api/viviendas/{self.south.pk}/", {"description": "Cambio"}, format="json")
         self.assertEqual(result.status_code, 403)
-        self.assertEqual([p["id"] for p in self.client.get("/api/personas/").data], [self.lia.pk])
+        self.assertEqual([p["id"] for p in self.client.get("/api/personas/").data["results"]], [self.lia.pk])
 
     def test_assignment_records_actor_and_rejections_preserve_rows(self):
         self.login()
@@ -84,7 +84,7 @@ class AvanceDosTests(APITestCase):
         account = get_user_model().objects.create_user("sin-vinculo")
         self.client.force_authenticate(account)
         for resource in ["personas", "terrenos", "viviendas", "puntos-acceso"]:
-            self.assertEqual(self.client.get(f"/api/{resource}/").data, [])
+            self.assertEqual(self.client.get(f"/api/{resource}/").data["results"], [])
         account.is_staff = True
         account.save(update_fields=["is_staff"])
         url = f"/api/viviendas/{self.north.pk}/asignaciones/"
@@ -126,7 +126,7 @@ class AvanceDosTests(APITestCase):
         result = self.client.get(url)
         self.assertEqual(result.status_code, 200)
         self.assertEqual(set(result.data["roles"]), set(DwellingMembership.Role.values))
-        people = result.data["people"]
+        people = result.data["results"]
         self.assertTrue(all(set(p) == {"id", "first_name", "last_name"} for p in people))
         self.assertIn(self.guest.pk, [p["id"] for p in people])
         self.assertNotIn(self.lia.pk, [p["id"] for p in people])

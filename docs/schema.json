@@ -1,0 +1,1014 @@
+[
+  {
+    "name": "User",
+    "table": "auth_user",
+    "fields": [
+      {
+        "name": "id",
+        "column": "id",
+        "type": "integer",
+        "pk": true,
+        "unique": true,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "password",
+        "column": "password",
+        "type": "varchar(128)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "last_login",
+        "column": "last_login",
+        "type": "timestamp with time zone",
+        "pk": false,
+        "unique": false,
+        "null": true,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "is_superuser",
+        "column": "is_superuser",
+        "type": "boolean",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "username",
+        "column": "username",
+        "type": "varchar(150)",
+        "pk": false,
+        "unique": true,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "first_name",
+        "column": "first_name",
+        "type": "varchar(150)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "last_name",
+        "column": "last_name",
+        "type": "varchar(150)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "email",
+        "column": "email",
+        "type": "varchar(254)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "is_staff",
+        "column": "is_staff",
+        "type": "boolean",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "is_active",
+        "column": "is_active",
+        "type": "boolean",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "date_joined",
+        "column": "date_joined",
+        "type": "timestamp with time zone",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "name": "Person",
+    "table": "people_person",
+    "fields": [
+      {
+        "name": "id",
+        "column": "id",
+        "type": "bigint",
+        "pk": true,
+        "unique": true,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "registered_by",
+        "column": "registered_by_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": true,
+        "references": "people_person",
+        "on_delete": "SET_NULL"
+      },
+      {
+        "name": "user",
+        "column": "user_id",
+        "type": "integer",
+        "pk": false,
+        "unique": true,
+        "null": true,
+        "references": "auth_user",
+        "on_delete": "SET_NULL"
+      },
+      {
+        "name": "first_name",
+        "column": "first_name",
+        "type": "varchar(100)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "last_name",
+        "column": "last_name",
+        "type": "varchar(100)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "email",
+        "column": "email",
+        "type": "varchar(254)",
+        "pk": false,
+        "unique": true,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "phone",
+        "column": "phone",
+        "type": "varchar(20)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "previous_phone",
+        "column": "previous_phone",
+        "type": "varchar(20)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      }
+    ],
+    "constraints": [
+      "<CheckConstraint: condition=(AND: ('phone__regex', '\\\\A[0-9]*\\\\Z')) name='person_phone_digits'>"
+    ]
+  },
+  {
+    "name": "Site",
+    "table": "housing_site",
+    "fields": [
+      {
+        "name": "id",
+        "column": "id",
+        "type": "bigint",
+        "pk": true,
+        "unique": true,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "invitation_minutes",
+        "column": "invitation_minutes",
+        "type": "integer",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "name",
+        "column": "name",
+        "type": "varchar(100)",
+        "pk": false,
+        "unique": true,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "administrator",
+        "column": "administrator_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": "people_person",
+        "on_delete": "PROTECT"
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "name": "Dwelling",
+    "table": "housing_dwelling",
+    "fields": [
+      {
+        "name": "id",
+        "column": "id",
+        "type": "bigint",
+        "pk": true,
+        "unique": true,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "reference",
+        "column": "reference",
+        "type": "varchar(20)",
+        "pk": false,
+        "unique": true,
+        "null": true,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "description",
+        "column": "description",
+        "type": "varchar(200)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "site",
+        "column": "site_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": "housing_site",
+        "on_delete": "PROTECT"
+      },
+      {
+        "name": "kind",
+        "column": "kind",
+        "type": "varchar(12)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "name": "AccessPoint",
+    "table": "housing_accesspoint",
+    "fields": [
+      {
+        "name": "id",
+        "column": "id",
+        "type": "bigint",
+        "pk": true,
+        "unique": true,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "enabled",
+        "column": "enabled",
+        "type": "boolean",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "site",
+        "column": "site_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": "housing_site",
+        "on_delete": "PROTECT"
+      },
+      {
+        "name": "dwelling",
+        "column": "dwelling_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": true,
+        "references": "housing_dwelling",
+        "on_delete": "PROTECT"
+      },
+      {
+        "name": "name",
+        "column": "name",
+        "type": "varchar(100)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "kind",
+        "column": "kind",
+        "type": "varchar(8)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      }
+    ],
+    "constraints": [
+      "<UniqueConstraint: fields=('site', 'name') name='unique_access_name_per_site'>"
+    ]
+  },
+  {
+    "name": "DwellingMembership",
+    "table": "housing_dwellingmembership",
+    "fields": [
+      {
+        "name": "id",
+        "column": "id",
+        "type": "bigint",
+        "pk": true,
+        "unique": true,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "person",
+        "column": "person_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": "people_person",
+        "on_delete": "PROTECT"
+      },
+      {
+        "name": "dwelling",
+        "column": "dwelling_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": "housing_dwelling",
+        "on_delete": "CASCADE"
+      },
+      {
+        "name": "role",
+        "column": "role",
+        "type": "varchar(16)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "since",
+        "column": "since",
+        "type": "date",
+        "pk": false,
+        "unique": false,
+        "null": true,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "assigned_by",
+        "column": "assigned_by_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": true,
+        "references": "people_person",
+        "on_delete": "SET_NULL"
+      }
+    ],
+    "constraints": [
+      "<UniqueConstraint: fields=('person', 'dwelling') name='unique_person_dwelling'>"
+    ]
+  },
+  {
+    "name": "SiteWorker",
+    "table": "housing_siteworker",
+    "fields": [
+      {
+        "name": "id",
+        "column": "id",
+        "type": "bigint",
+        "pk": true,
+        "unique": true,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "person",
+        "column": "person_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": "people_person",
+        "on_delete": "PROTECT"
+      },
+      {
+        "name": "site",
+        "column": "site_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": "housing_site",
+        "on_delete": "CASCADE"
+      }
+    ],
+    "constraints": [
+      "<UniqueConstraint: fields=('person', 'site') name='unique_site_worker'>"
+    ]
+  },
+  {
+    "name": "AccessAuthorization",
+    "table": "housing_accessauthorization",
+    "fields": [
+      {
+        "name": "id",
+        "column": "id",
+        "type": "bigint",
+        "pk": true,
+        "unique": true,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "person",
+        "column": "person_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": "people_person",
+        "on_delete": "CASCADE"
+      },
+      {
+        "name": "access",
+        "column": "access_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": "housing_accesspoint",
+        "on_delete": "CASCADE"
+      },
+      {
+        "name": "active",
+        "column": "active",
+        "type": "boolean",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      }
+    ],
+    "constraints": [
+      "<UniqueConstraint: fields=('person', 'access') name='unique_access_grant'>"
+    ]
+  },
+  {
+    "name": "SiteOperator",
+    "table": "housing_siteoperator",
+    "fields": [
+      {
+        "name": "id",
+        "column": "id",
+        "type": "bigint",
+        "pk": true,
+        "unique": true,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "person",
+        "column": "person_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": "people_person",
+        "on_delete": "CASCADE"
+      },
+      {
+        "name": "site",
+        "column": "site_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": "housing_site",
+        "on_delete": "CASCADE"
+      }
+    ],
+    "constraints": [
+      "<UniqueConstraint: fields=('person', 'site') name='unique_site_operator'>"
+    ]
+  },
+  {
+    "name": "AccessAttempt",
+    "table": "housing_accessattempt",
+    "fields": [
+      {
+        "name": "id",
+        "column": "id",
+        "type": "bigint",
+        "pk": true,
+        "unique": true,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "medio",
+        "column": "medio",
+        "type": "varchar(5)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "invitacion",
+        "column": "invitacion_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": true,
+        "references": "entrances_invitation",
+        "on_delete": "PROTECT"
+      },
+      {
+        "name": "solicitante",
+        "column": "solicitante_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": true,
+        "references": "people_person",
+        "on_delete": "PROTECT"
+      },
+      {
+        "name": "nombre_invitado",
+        "column": "nombre_invitado",
+        "type": "varchar(120)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "persona",
+        "column": "persona_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": true,
+        "references": "people_person",
+        "on_delete": "PROTECT"
+      },
+      {
+        "name": "acceso",
+        "column": "acceso_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": "housing_accesspoint",
+        "on_delete": "PROTECT"
+      },
+      {
+        "name": "site",
+        "column": "site_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": "housing_site",
+        "on_delete": "PROTECT"
+      },
+      {
+        "name": "fecha",
+        "column": "fecha",
+        "type": "timestamp with time zone",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "resultado",
+        "column": "resultado",
+        "type": "varchar(9)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "motivo",
+        "column": "motivo",
+        "type": "varchar(100)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "name": "RFIDCredential",
+    "table": "entrances_rfidcredential",
+    "fields": [
+      {
+        "name": "id",
+        "column": "id",
+        "type": "bigint",
+        "pk": true,
+        "unique": true,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "uid",
+        "column": "uid",
+        "type": "varchar(128)",
+        "pk": false,
+        "unique": true,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "person",
+        "column": "person_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": "people_person",
+        "on_delete": "PROTECT"
+      },
+      {
+        "name": "active",
+        "column": "active",
+        "type": "boolean",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "name": "ReaderDevice",
+    "table": "entrances_readerdevice",
+    "fields": [
+      {
+        "name": "id",
+        "column": "id",
+        "type": "bigint",
+        "pk": true,
+        "unique": true,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "name",
+        "column": "name",
+        "type": "varchar(100)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "access",
+        "column": "access_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": "housing_accesspoint",
+        "on_delete": "PROTECT"
+      },
+      {
+        "name": "key_hash",
+        "column": "key_hash",
+        "type": "varchar(256)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "active",
+        "column": "active",
+        "type": "boolean",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      }
+    ],
+    "constraints": []
+  },
+  {
+    "name": "Invitation",
+    "table": "entrances_invitation",
+    "fields": [
+      {
+        "name": "id",
+        "column": "id",
+        "type": "bigint",
+        "pk": true,
+        "unique": true,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "requester",
+        "column": "requester_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": "people_person",
+        "on_delete": "PROTECT"
+      },
+      {
+        "name": "guest_name",
+        "column": "guest_name",
+        "type": "varchar(120)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "access",
+        "column": "access_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": "housing_accesspoint",
+        "on_delete": "PROTECT"
+      },
+      {
+        "name": "site",
+        "column": "site_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": "housing_site",
+        "on_delete": "PROTECT"
+      },
+      {
+        "name": "code",
+        "column": "code",
+        "type": "varchar(64)",
+        "pk": false,
+        "unique": true,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "issued_at",
+        "column": "issued_at",
+        "type": "timestamp with time zone",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "expires_at",
+        "column": "expires_at",
+        "type": "timestamp with time zone",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "duration_minutes",
+        "column": "duration_minutes",
+        "type": "integer",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "state",
+        "column": "state",
+        "type": "varchar(10)",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "used_at",
+        "column": "used_at",
+        "type": "timestamp with time zone",
+        "pk": false,
+        "unique": false,
+        "null": true,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "revoked_at",
+        "column": "revoked_at",
+        "type": "timestamp with time zone",
+        "pk": false,
+        "unique": false,
+        "null": true,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "revoked_by",
+        "column": "revoked_by_id",
+        "type": "integer",
+        "pk": false,
+        "unique": false,
+        "null": true,
+        "references": "auth_user",
+        "on_delete": "SET_NULL"
+      }
+    ],
+    "constraints": [
+      "<CheckConstraint: condition=(AND: ('duration_minutes__gte', 1), ('duration_minutes__lte', 1440)) name='invitation_positive_duration'>"
+    ]
+  },
+  {
+    "name": "DurationAudit",
+    "table": "entrances_durationaudit",
+    "fields": [
+      {
+        "name": "id",
+        "column": "id",
+        "type": "bigint",
+        "pk": true,
+        "unique": true,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "site",
+        "column": "site_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": "housing_site",
+        "on_delete": "PROTECT"
+      },
+      {
+        "name": "invitation",
+        "column": "invitation_id",
+        "type": "bigint",
+        "pk": false,
+        "unique": false,
+        "null": true,
+        "references": "entrances_invitation",
+        "on_delete": "PROTECT"
+      },
+      {
+        "name": "actor",
+        "column": "actor_id",
+        "type": "integer",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": "auth_user",
+        "on_delete": "PROTECT"
+      },
+      {
+        "name": "changed_at",
+        "column": "changed_at",
+        "type": "timestamp with time zone",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "previous_minutes",
+        "column": "previous_minutes",
+        "type": "integer",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      },
+      {
+        "name": "new_minutes",
+        "column": "new_minutes",
+        "type": "integer",
+        "pk": false,
+        "unique": false,
+        "null": false,
+        "references": null,
+        "on_delete": null
+      }
+    ],
+    "constraints": []
+  }
+]

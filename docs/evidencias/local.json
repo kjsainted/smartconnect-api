@@ -1,0 +1,2309 @@
+{
+  "base_url": "http://127.0.0.1:8765",
+  "entorno": "local",
+  "resultado": "PASS",
+  "solicitudes": 78,
+  "evidencias": [
+    {
+      "prueba": "Información pública",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/info/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "status": 200,
+      "respuesta": {
+        "autor": [
+          "Keoni Vergara",
+          "Marcos Ortiz"
+        ],
+        "asignatura": "Programación Back End",
+        "proyecto": "SmartConnect",
+        "descripcion": "Control de acceso residencial simulado mediante UID, JWT e invitaciones QR.",
+        "version": "1.0"
+      }
+    },
+    {
+      "prueba": "Sin JWT",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/personas/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "status": 401,
+      "respuesta": {
+        "detail": "Las credenciales de autenticación no se proveyeron."
+      }
+    },
+    {
+      "prueba": "JWT bruno",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/token/",
+      "solicitud": {
+        "username": "bruno.demo",
+        "password": "[REDACTADO]"
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "status": 200,
+      "respuesta": {
+        "refresh": "[REDACTADO]",
+        "access": "[REDACTADO]"
+      }
+    },
+    {
+      "prueba": "Renovar JWT",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/token/refresh/",
+      "solicitud": {
+        "refresh": "[REDACTADO]"
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "status": 200,
+      "respuesta": {
+        "access": "[REDACTADO]"
+      }
+    },
+    {
+      "prueba": "JWT lia",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/token/",
+      "solicitud": {
+        "username": "lia.demo",
+        "password": "[REDACTADO]"
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "status": 200,
+      "respuesta": {
+        "refresh": "[REDACTADO]",
+        "access": "[REDACTADO]"
+      }
+    },
+    {
+      "prueba": "JWT luz",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/token/",
+      "solicitud": {
+        "username": "luz.demo",
+        "password": "[REDACTADO]"
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "status": 200,
+      "respuesta": {
+        "refresh": "[REDACTADO]",
+        "access": "[REDACTADO]"
+      }
+    },
+    {
+      "prueba": "JWT teo",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/token/",
+      "solicitud": {
+        "username": "teo.demo",
+        "password": "[REDACTADO]"
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "status": 200,
+      "respuesta": {
+        "refresh": "[REDACTADO]",
+        "access": "[REDACTADO]"
+      }
+    },
+    {
+      "prueba": "Maestro puntos",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/puntos-acceso/?page_size=100",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "count": 3,
+        "next": null,
+        "previous": null,
+        "results": [
+          {
+            "id": 1,
+            "site": 1,
+            "dwelling": null,
+            "name": "Portón norte",
+            "kind": "GATE",
+            "enabled": true
+          },
+          {
+            "id": 2,
+            "site": 2,
+            "dwelling": null,
+            "name": "Portón sur",
+            "kind": "GATE",
+            "enabled": true
+          },
+          {
+            "id": 3,
+            "site": 1,
+            "dwelling": 1,
+            "name": "Puerta A-101",
+            "kind": "DOOR",
+            "enabled": true
+          }
+        ]
+      }
+    },
+    {
+      "prueba": "Maestro personas",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/personas/?page_size=100",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "count": 6,
+        "next": null,
+        "previous": null,
+        "results": [
+          {
+            "id": 1,
+            "first_name": "Lía",
+            "last_name": "Solís",
+            "email": "demo1@example.com",
+            "phone": "00000001"
+          },
+          {
+            "id": 2,
+            "first_name": "Bruno",
+            "last_name": "Prado",
+            "email": "demo2@example.com",
+            "phone": "00000002"
+          },
+          {
+            "id": 3,
+            "first_name": "Inés",
+            "last_name": "Lago",
+            "email": "demo3@example.com",
+            "phone": "00000003"
+          },
+          {
+            "id": 4,
+            "first_name": "Alma",
+            "last_name": "Vega",
+            "email": "demo4@example.com",
+            "phone": "00000004"
+          },
+          {
+            "id": 5,
+            "first_name": "Teo",
+            "last_name": "Ríos",
+            "email": "demo5@example.com",
+            "phone": "00000005"
+          },
+          {
+            "id": 6,
+            "first_name": "Luz",
+            "last_name": "Olmo",
+            "email": "demo6@example.com",
+            "phone": "00000006"
+          }
+        ]
+      }
+    },
+    {
+      "prueba": "Maestro viviendas",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/viviendas/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "count": 4,
+        "next": null,
+        "previous": null,
+        "results": [
+          {
+            "id": 1,
+            "code": "1",
+            "reference": "A-101",
+            "description": "Casa del pasaje norte",
+            "site": 1,
+            "site_name": "Parque Norte",
+            "kind": "HOUSE",
+            "kind_label": "Casa",
+            "owners": [
+              {
+                "id": 1,
+                "first_name": "Lía",
+                "last_name": "Solís",
+                "can_view_profile": true
+              },
+              {
+                "id": 2,
+                "first_name": "Bruno",
+                "last_name": "Prado",
+                "can_view_profile": true
+              }
+            ],
+            "memberships": [
+              {
+                "person": {
+                  "id": 1,
+                  "first_name": "Lía",
+                  "last_name": "Solís",
+                  "can_view_profile": true
+                },
+                "role": "ADMIN_OWNER",
+                "role_label": "Propietario administrador",
+                "since": "2026-03-01",
+                "assigned_by": null
+              },
+              {
+                "person": {
+                  "id": 2,
+                  "first_name": "Bruno",
+                  "last_name": "Prado",
+                  "can_view_profile": true
+                },
+                "role": "OWNER",
+                "role_label": "Propietario",
+                "since": "2026-03-01",
+                "assigned_by": null
+              },
+              {
+                "person": {
+                  "id": 5,
+                  "first_name": "Teo",
+                  "last_name": "Ríos",
+                  "can_view_profile": true
+                },
+                "role": "TENANT",
+                "role_label": "Arrendatario",
+                "since": "2026-03-01",
+                "assigned_by": 1
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "code": "2",
+            "reference": "A-102",
+            "description": "Casa del patio central",
+            "site": 1,
+            "site_name": "Parque Norte",
+            "kind": "HOUSE",
+            "kind_label": "Casa",
+            "owners": [
+              {
+                "id": 1,
+                "first_name": "Lía",
+                "last_name": "Solís",
+                "can_view_profile": true
+              }
+            ],
+            "memberships": [
+              {
+                "person": {
+                  "id": 1,
+                  "first_name": "Lía",
+                  "last_name": "Solís",
+                  "can_view_profile": true
+                },
+                "role": "OWNER",
+                "role_label": "Propietario",
+                "since": "2026-03-01",
+                "assigned_by": null
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "code": "3",
+            "reference": "B-201",
+            "description": "Departamento del segundo piso",
+            "site": 2,
+            "site_name": "Patio Sur",
+            "kind": "APARTMENT",
+            "kind_label": "Departamento",
+            "owners": [
+              {
+                "id": 3,
+                "first_name": "Inés",
+                "last_name": "Lago",
+                "can_view_profile": true
+              }
+            ],
+            "memberships": [
+              {
+                "person": {
+                  "id": 3,
+                  "first_name": "Inés",
+                  "last_name": "Lago",
+                  "can_view_profile": true
+                },
+                "role": "ADMIN_OWNER",
+                "role_label": "Propietario administrador",
+                "since": "2026-03-01",
+                "assigned_by": null
+              },
+              {
+                "person": {
+                  "id": 1,
+                  "first_name": "Lía",
+                  "last_name": "Solís",
+                  "can_view_profile": true
+                },
+                "role": "TENANT",
+                "role_label": "Arrendatario",
+                "since": "2026-03-01",
+                "assigned_by": 3
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "code": "4",
+            "reference": "B-202",
+            "description": "Departamento del ala sur",
+            "site": 2,
+            "site_name": "Patio Sur",
+            "kind": "APARTMENT",
+            "kind_label": "Departamento",
+            "owners": [
+              {
+                "id": 4,
+                "first_name": "Alma",
+                "last_name": "Vega",
+                "can_view_profile": true
+              }
+            ],
+            "memberships": [
+              {
+                "person": {
+                  "id": 4,
+                  "first_name": "Alma",
+                  "last_name": "Vega",
+                  "can_view_profile": true
+                },
+                "role": "ADMIN_OWNER",
+                "role_label": "Propietario administrador",
+                "since": "2026-03-01",
+                "assigned_by": null
+              },
+              {
+                "person": {
+                  "id": 5,
+                  "first_name": "Teo",
+                  "last_name": "Ríos",
+                  "can_view_profile": true
+                },
+                "role": "COHABITANT",
+                "role_label": "Conviviente",
+                "since": "2026-03-01",
+                "assigned_by": 4
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "prueba": "Maestro terrenos",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/terrenos/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "count": 2,
+        "next": null,
+        "previous": null,
+        "results": [
+          {
+            "id": 1,
+            "name": "Parque Norte",
+            "administrator": 2,
+            "duracion_invitaciones": 30
+          },
+          {
+            "id": 2,
+            "name": "Patio Sur",
+            "administrator": 2,
+            "duracion_invitaciones": 30
+          }
+        ]
+      }
+    },
+    {
+      "prueba": "Duración inicial 30",
+      "metodo": "PATCH",
+      "url": "http://127.0.0.1:8765/api/terrenos/1/",
+      "solicitud": {
+        "duracion_invitaciones": 30
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 1,
+        "name": "Parque Norte",
+        "administrator": 2,
+        "duracion_invitaciones": 30
+      }
+    },
+    {
+      "prueba": "Crear QR 30 minutos",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/invitaciones/",
+      "solicitud": {
+        "nombre_invitado": "Invitado Prueba",
+        "acceso": 1
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 201,
+      "respuesta": {
+        "id": 3,
+        "nombre_invitado": "Invitado Prueba",
+        "acceso": 1,
+        "solicitante": 1,
+        "duracion_minutos": 30,
+        "emitida_en": "2026-12-04T01:51:45.090352-03:00",
+        "vence_en": "2026-12-04T02:21:45.090352-03:00",
+        "estado": "vigente",
+        "link_qr": "http://127.0.0.1:8765/api/invitaciones/3/qr/",
+        "codigo_qr": "[REDACTADO]"
+      }
+    },
+    {
+      "prueba": "Imagen QR autorizada",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/invitaciones/3/qr/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "bytes": 891,
+        "content_type": "image/png"
+      }
+    },
+    {
+      "prueba": "Imagen QR ajena",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/invitaciones/3/qr/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 403,
+      "respuesta": {
+        "detail": "La invitación está fuera de tu ámbito."
+      }
+    },
+    {
+      "prueba": "Duración predeterminada 1 minuto",
+      "metodo": "PATCH",
+      "url": "http://127.0.0.1:8765/api/terrenos/1/",
+      "solicitud": {
+        "duracion_invitaciones": 1
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 1,
+        "name": "Parque Norte",
+        "administrator": 2,
+        "duracion_invitaciones": 1
+      }
+    },
+    {
+      "prueba": "Crear QR para prueba de vencimiento",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/invitaciones/",
+      "solicitud": {
+        "nombre_invitado": "Invitado Prueba",
+        "acceso": 1
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 201,
+      "respuesta": {
+        "id": 4,
+        "nombre_invitado": "Invitado Prueba",
+        "acceso": 1,
+        "solicitante": 1,
+        "duracion_minutos": 1,
+        "emitida_en": "2026-12-04T01:51:45.169225-03:00",
+        "vence_en": "2026-12-04T01:52:45.169225-03:00",
+        "estado": "vigente",
+        "link_qr": "http://127.0.0.1:8765/api/invitaciones/4/qr/",
+        "codigo_qr": "[REDACTADO]"
+      }
+    },
+    {
+      "prueba": "Restaurar predeterminada 30",
+      "metodo": "PATCH",
+      "url": "http://127.0.0.1:8765/api/terrenos/1/",
+      "solicitud": {
+        "duracion_invitaciones": 30
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 1,
+        "name": "Parque Norte",
+        "administrator": 2,
+        "duracion_invitaciones": 30
+      }
+    },
+    {
+      "prueba": "Predeterminado no altera invitación emitida",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/invitaciones/3/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 3,
+        "nombre_invitado": "Invitado Prueba",
+        "acceso": 1,
+        "solicitante": 1,
+        "duracion_minutos": 30,
+        "emitida_en": "2026-12-04T01:51:45.090352-03:00",
+        "vence_en": "2026-12-04T02:21:45.090352-03:00",
+        "estado": "vigente",
+        "link_qr": "http://127.0.0.1:8765/api/invitaciones/3/qr/",
+        "codigo_qr": "[REDACTADO]"
+      }
+    },
+    {
+      "prueba": "UID permitido",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/accesos/uid/",
+      "solicitud": {
+        "uid": "[REDACTADO]",
+        "acceso": 1
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Device-Key": "[REDACTADO]"
+      },
+      "status": 201,
+      "respuesta": {
+        "id": 31,
+        "persona": 1,
+        "acceso": 1,
+        "fecha": "2026-12-04T01:51:45.621408-03:00",
+        "medio": "uid",
+        "resultado": "permitido",
+        "motivo": "Autorización individual vigente.",
+        "invitacion": null,
+        "solicitante": null,
+        "nombre_invitado": ""
+      }
+    },
+    {
+      "prueba": "UID permitido - registro persistido",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/intentos-acceso/31/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 31,
+        "persona": 1,
+        "acceso": 1,
+        "fecha": "2026-12-04T01:51:45.621408-03:00",
+        "medio": "uid",
+        "resultado": "permitido",
+        "motivo": "Autorización individual vigente.",
+        "invitacion": null,
+        "solicitante": null,
+        "nombre_invitado": ""
+      }
+    },
+    {
+      "prueba": "UID denegado",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/accesos/uid/",
+      "solicitud": {
+        "uid": "[REDACTADO]",
+        "acceso": 1
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Device-Key": "[REDACTADO]"
+      },
+      "status": 201,
+      "respuesta": {
+        "id": 32,
+        "persona": 1,
+        "acceso": 1,
+        "fecha": "2026-12-04T01:51:46.062799-03:00",
+        "medio": "uid",
+        "resultado": "denegado",
+        "motivo": "Credencial bloqueada.",
+        "invitacion": null,
+        "solicitante": null,
+        "nombre_invitado": ""
+      }
+    },
+    {
+      "prueba": "UID denegado - registro persistido",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/intentos-acceso/32/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 32,
+        "persona": 1,
+        "acceso": 1,
+        "fecha": "2026-12-04T01:51:46.062799-03:00",
+        "medio": "uid",
+        "resultado": "denegado",
+        "motivo": "Credencial bloqueada.",
+        "invitacion": null,
+        "solicitante": null,
+        "nombre_invitado": ""
+      }
+    },
+    {
+      "prueba": "UID permitido trabajador",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/accesos/uid/",
+      "solicitud": {
+        "uid": "[REDACTADO]",
+        "acceso": 1
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Device-Key": "[REDACTADO]"
+      },
+      "status": 201,
+      "respuesta": {
+        "id": 33,
+        "persona": 6,
+        "acceso": 1,
+        "fecha": "2026-12-04T01:51:46.512403-03:00",
+        "medio": "uid",
+        "resultado": "permitido",
+        "motivo": "Autorización individual vigente.",
+        "invitacion": null,
+        "solicitante": null,
+        "nombre_invitado": ""
+      }
+    },
+    {
+      "prueba": "UID permitido trabajador - registro persistido",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/intentos-acceso/33/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 33,
+        "persona": 6,
+        "acceso": 1,
+        "fecha": "2026-12-04T01:51:46.512403-03:00",
+        "medio": "uid",
+        "resultado": "permitido",
+        "motivo": "Autorización individual vigente.",
+        "invitacion": null,
+        "solicitante": null,
+        "nombre_invitado": ""
+      }
+    },
+    {
+      "prueba": "Móvil permitido",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/accesos/movil/",
+      "solicitud": {
+        "acceso": 1
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 201,
+      "respuesta": {
+        "id": 34,
+        "persona": 1,
+        "acceso": 1,
+        "fecha": "2026-12-04T01:51:46.564401-03:00",
+        "medio": "movil",
+        "resultado": "permitido",
+        "motivo": "Autorización individual vigente.",
+        "invitacion": null,
+        "solicitante": null,
+        "nombre_invitado": ""
+      }
+    },
+    {
+      "prueba": "Móvil permitido - registro persistido",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/intentos-acceso/34/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 34,
+        "persona": 1,
+        "acceso": 1,
+        "fecha": "2026-12-04T01:51:46.564401-03:00",
+        "medio": "movil",
+        "resultado": "permitido",
+        "motivo": "Autorización individual vigente.",
+        "invitacion": null,
+        "solicitante": null,
+        "nombre_invitado": ""
+      }
+    },
+    {
+      "prueba": "Móvil denegado",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/accesos/movil/",
+      "solicitud": {
+        "acceso": 3
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 201,
+      "respuesta": {
+        "id": 35,
+        "persona": 1,
+        "acceso": 3,
+        "fecha": "2026-12-04T01:51:46.578404-03:00",
+        "medio": "movil",
+        "resultado": "denegado",
+        "motivo": "Sin autorización individual vigente.",
+        "invitacion": null,
+        "solicitante": null,
+        "nombre_invitado": ""
+      }
+    },
+    {
+      "prueba": "Móvil denegado - registro persistido",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/intentos-acceso/35/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 35,
+        "persona": 1,
+        "acceso": 3,
+        "fecha": "2026-12-04T01:51:46.578404-03:00",
+        "medio": "movil",
+        "resultado": "denegado",
+        "motivo": "Sin autorización individual vigente.",
+        "invitacion": null,
+        "solicitante": null,
+        "nombre_invitado": ""
+      }
+    },
+    {
+      "prueba": "QR puerta incorrecta",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/accesos/invitacion/",
+      "solicitud": {
+        "codigo_qr": "[REDACTADO]",
+        "acceso": 3
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "status": 201,
+      "respuesta": {
+        "intento_id": 36,
+        "resultado": "denegado",
+        "motivo": "La invitación corresponde a otro acceso."
+      }
+    },
+    {
+      "prueba": "Puerta incorrecta no consume QR",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/invitaciones/3/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 3,
+        "nombre_invitado": "Invitado Prueba",
+        "acceso": 1,
+        "solicitante": 1,
+        "duracion_minutos": 30,
+        "emitida_en": "2026-12-04T01:51:45.090352-03:00",
+        "vence_en": "2026-12-04T02:21:45.090352-03:00",
+        "estado": "vigente",
+        "link_qr": "http://127.0.0.1:8765/api/invitaciones/3/qr/",
+        "codigo_qr": "[REDACTADO]"
+      }
+    },
+    {
+      "prueba": "Ajuste sin permiso",
+      "metodo": "PATCH",
+      "url": "http://127.0.0.1:8765/api/invitaciones/3/duracion/",
+      "solicitud": {
+        "duracion_minutos": 60
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 403,
+      "respuesta": {
+        "detail": "Solo el administrador del terreno ajusta la duración."
+      }
+    },
+    {
+      "prueba": "Duración inválida",
+      "metodo": "PATCH",
+      "url": "http://127.0.0.1:8765/api/invitaciones/3/duracion/",
+      "solicitud": {
+        "duracion_minutos": 0
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 400,
+      "respuesta": {
+        "duracion_minutos": [
+          "Asegúrese de que este valor es mayor o igual a 1."
+        ]
+      }
+    },
+    {
+      "prueba": "Ajuste autorizado a 60",
+      "metodo": "PATCH",
+      "url": "http://127.0.0.1:8765/api/invitaciones/3/duracion/",
+      "solicitud": {
+        "duracion_minutos": 60
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 3,
+        "nombre_invitado": "Invitado Prueba",
+        "acceso": 1,
+        "solicitante": 1,
+        "duracion_minutos": 60,
+        "emitida_en": "2026-12-04T01:51:45.090352-03:00",
+        "vence_en": "2026-12-04T02:51:45.090352-03:00",
+        "estado": "vigente",
+        "link_qr": "http://127.0.0.1:8765/api/invitaciones/3/qr/",
+        "codigo_qr": "[REDACTADO]"
+      }
+    },
+    {
+      "prueba": "QR permitido",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/accesos/invitacion/",
+      "solicitud": {
+        "codigo_qr": "[REDACTADO]",
+        "acceso": 1
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "status": 201,
+      "respuesta": {
+        "intento_id": 37,
+        "resultado": "permitido",
+        "motivo": "Invitación vigente.",
+        "persona": {
+          "nombre": "Invitado Prueba",
+          "tipo": "invitado"
+        },
+        "acceso": {
+          "id": 1,
+          "nombre": "Portón norte"
+        },
+        "invitacion_estado": "utilizada"
+      }
+    },
+    {
+      "prueba": "QR permitido - registro persistido",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/intentos-acceso/37/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 37,
+        "persona": null,
+        "acceso": 1,
+        "fecha": "2026-12-04T01:51:46.665364-03:00",
+        "medio": "qr",
+        "resultado": "permitido",
+        "motivo": "Invitación vigente.",
+        "invitacion": 3,
+        "solicitante": 1,
+        "nombre_invitado": "Invitado Prueba"
+      }
+    },
+    {
+      "prueba": "QR denegado",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/accesos/invitacion/",
+      "solicitud": {
+        "codigo_qr": "[REDACTADO]",
+        "acceso": 1
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "status": 201,
+      "respuesta": {
+        "intento_id": 38,
+        "resultado": "denegado",
+        "motivo": "Invitación ya utilizada."
+      }
+    },
+    {
+      "prueba": "QR denegado - registro persistido",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/intentos-acceso/38/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 38,
+        "persona": null,
+        "acceso": 1,
+        "fecha": "2026-12-04T01:51:46.725803-03:00",
+        "medio": "qr",
+        "resultado": "denegado",
+        "motivo": "Invitación ya utilizada.",
+        "invitacion": 3,
+        "solicitante": 1,
+        "nombre_invitado": "Invitado Prueba"
+      }
+    },
+    {
+      "prueba": "No reactivar QR consumido",
+      "metodo": "PATCH",
+      "url": "http://127.0.0.1:8765/api/invitaciones/3/duracion/",
+      "solicitud": {
+        "duracion_minutos": 120
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 400,
+      "respuesta": [
+        "Solo se ajustan invitaciones vigentes."
+      ]
+    },
+    {
+      "prueba": "Crear QR revocable",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/invitaciones/",
+      "solicitud": {
+        "nombre_invitado": "Invitado Prueba",
+        "acceso": 1
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 201,
+      "respuesta": {
+        "id": 5,
+        "nombre_invitado": "Invitado Prueba",
+        "acceso": 1,
+        "solicitante": 1,
+        "duracion_minutos": 30,
+        "emitida_en": "2026-12-04T01:51:46.744040-03:00",
+        "vence_en": "2026-12-04T02:21:46.744040-03:00",
+        "estado": "vigente",
+        "link_qr": "http://127.0.0.1:8765/api/invitaciones/5/qr/",
+        "codigo_qr": "[REDACTADO]"
+      }
+    },
+    {
+      "prueba": "Revocar como solicitante",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/invitaciones/5/revocar/",
+      "solicitud": {},
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 5,
+        "nombre_invitado": "Invitado Prueba",
+        "acceso": 1,
+        "solicitante": 1,
+        "duracion_minutos": 30,
+        "emitida_en": "2026-12-04T01:51:46.744040-03:00",
+        "vence_en": "2026-12-04T02:21:46.744040-03:00",
+        "estado": "revocada",
+        "link_qr": "http://127.0.0.1:8765/api/invitaciones/5/qr/",
+        "codigo_qr": "[REDACTADO]"
+      }
+    },
+    {
+      "prueba": "QR revocado",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/accesos/invitacion/",
+      "solicitud": {
+        "codigo_qr": "[REDACTADO]",
+        "acceso": 1
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "status": 201,
+      "respuesta": {
+        "intento_id": 39,
+        "resultado": "denegado",
+        "motivo": "Invitación revocada."
+      }
+    },
+    {
+      "prueba": "QR revocado - registro persistido",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/intentos-acceso/39/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 39,
+        "persona": null,
+        "acceso": 1,
+        "fecha": "2026-12-04T01:51:46.786709-03:00",
+        "medio": "qr",
+        "resultado": "denegado",
+        "motivo": "Invitación revocada.",
+        "invitacion": 5,
+        "solicitante": 1,
+        "nombre_invitado": "Invitado Prueba"
+      }
+    },
+    {
+      "prueba": "Crear QR para concurrencia",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/invitaciones/",
+      "solicitud": {
+        "nombre_invitado": "Invitado Prueba",
+        "acceso": 1
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 201,
+      "respuesta": {
+        "id": 6,
+        "nombre_invitado": "Invitado Prueba",
+        "acceso": 1,
+        "solicitante": 1,
+        "duracion_minutos": 30,
+        "emitida_en": "2026-12-04T01:51:46.846242-03:00",
+        "vence_en": "2026-12-04T02:21:46.846242-03:00",
+        "estado": "vigente",
+        "link_qr": "http://127.0.0.1:8765/api/invitaciones/6/qr/",
+        "codigo_qr": "[REDACTADO]"
+      }
+    },
+    {
+      "prueba": "Canje simultáneo 1",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/accesos/invitacion/",
+      "solicitud": {
+        "codigo_qr": "[REDACTADO]",
+        "acceso": 1
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "status": 201,
+      "respuesta": {
+        "intento_id": 40,
+        "resultado": "permitido",
+        "motivo": "Invitación vigente.",
+        "persona": {
+          "nombre": "Invitado Prueba",
+          "tipo": "invitado"
+        },
+        "acceso": {
+          "id": 1,
+          "nombre": "Portón norte"
+        },
+        "invitacion_estado": "utilizada"
+      }
+    },
+    {
+      "prueba": "Canje simultáneo 2",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/accesos/invitacion/",
+      "solicitud": {
+        "codigo_qr": "[REDACTADO]",
+        "acceso": 1
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "status": 201,
+      "respuesta": {
+        "intento_id": 41,
+        "resultado": "denegado",
+        "motivo": "Invitación ya utilizada."
+      }
+    },
+    {
+      "prueba": "Concurrencia 1 - registro persistido",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/intentos-acceso/40/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 40,
+        "persona": null,
+        "acceso": 1,
+        "fecha": "2026-12-04T01:51:46.864372-03:00",
+        "medio": "qr",
+        "resultado": "permitido",
+        "motivo": "Invitación vigente.",
+        "invitacion": 6,
+        "solicitante": 1,
+        "nombre_invitado": "Invitado Prueba"
+      }
+    },
+    {
+      "prueba": "Concurrencia 2 - registro persistido",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/intentos-acceso/41/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 41,
+        "persona": null,
+        "acceso": 1,
+        "fecha": "2026-12-04T01:51:46.877925-03:00",
+        "medio": "qr",
+        "resultado": "denegado",
+        "motivo": "Invitación ya utilizada.",
+        "invitacion": 6,
+        "solicitante": 1,
+        "nombre_invitado": "Invitado Prueba"
+      }
+    },
+    {
+      "prueba": "Historial página 1",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/intentos-acceso/?ordering=-fecha&page=1",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "count": 41,
+        "next": "http://127.0.0.1:8765/api/intentos-acceso/?ordering=-fecha&page=2",
+        "previous": null,
+        "results": [
+          {
+            "id": 41,
+            "persona": null,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:51:46.877925-03:00",
+            "medio": "qr",
+            "resultado": "denegado",
+            "motivo": "Invitación ya utilizada.",
+            "invitacion": 6,
+            "solicitante": 1,
+            "nombre_invitado": "Invitado Prueba"
+          },
+          {
+            "id": 40,
+            "persona": null,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:51:46.864372-03:00",
+            "medio": "qr",
+            "resultado": "permitido",
+            "motivo": "Invitación vigente.",
+            "invitacion": 6,
+            "solicitante": 1,
+            "nombre_invitado": "Invitado Prueba"
+          },
+          {
+            "id": 39,
+            "persona": null,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:51:46.786709-03:00",
+            "medio": "qr",
+            "resultado": "denegado",
+            "motivo": "Invitación revocada.",
+            "invitacion": 5,
+            "solicitante": 1,
+            "nombre_invitado": "Invitado Prueba"
+          },
+          {
+            "id": 38,
+            "persona": null,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:51:46.725803-03:00",
+            "medio": "qr",
+            "resultado": "denegado",
+            "motivo": "Invitación ya utilizada.",
+            "invitacion": 3,
+            "solicitante": 1,
+            "nombre_invitado": "Invitado Prueba"
+          },
+          {
+            "id": 37,
+            "persona": null,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:51:46.665364-03:00",
+            "medio": "qr",
+            "resultado": "permitido",
+            "motivo": "Invitación vigente.",
+            "invitacion": 3,
+            "solicitante": 1,
+            "nombre_invitado": "Invitado Prueba"
+          },
+          {
+            "id": 36,
+            "persona": null,
+            "acceso": 3,
+            "fecha": "2026-12-04T01:51:46.615427-03:00",
+            "medio": "qr",
+            "resultado": "denegado",
+            "motivo": "La invitación corresponde a otro acceso.",
+            "invitacion": 3,
+            "solicitante": 1,
+            "nombre_invitado": "Invitado Prueba"
+          },
+          {
+            "id": 35,
+            "persona": 1,
+            "acceso": 3,
+            "fecha": "2026-12-04T01:51:46.578404-03:00",
+            "medio": "movil",
+            "resultado": "denegado",
+            "motivo": "Sin autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 34,
+            "persona": 1,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:51:46.564401-03:00",
+            "medio": "movil",
+            "resultado": "permitido",
+            "motivo": "Autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 33,
+            "persona": 6,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:51:46.512403-03:00",
+            "medio": "uid",
+            "resultado": "permitido",
+            "motivo": "Autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 32,
+            "persona": 1,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:51:46.062799-03:00",
+            "medio": "uid",
+            "resultado": "denegado",
+            "motivo": "Credencial bloqueada.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          }
+        ]
+      }
+    },
+    {
+      "prueba": "Historial página 2",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/intentos-acceso/?ordering=-fecha&page=2",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "count": 41,
+        "next": "http://127.0.0.1:8765/api/intentos-acceso/?ordering=-fecha&page=3",
+        "previous": "http://127.0.0.1:8765/api/intentos-acceso/?ordering=-fecha",
+        "results": [
+          {
+            "id": 31,
+            "persona": 1,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:51:45.621408-03:00",
+            "medio": "uid",
+            "resultado": "permitido",
+            "motivo": "Autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 30,
+            "persona": 1,
+            "acceso": 3,
+            "fecha": "2026-12-04T01:51:06.790634-03:00",
+            "medio": "movil",
+            "resultado": "denegado",
+            "motivo": "Sin autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 29,
+            "persona": 1,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:51:06.748928-03:00",
+            "medio": "movil",
+            "resultado": "permitido",
+            "motivo": "Autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 28,
+            "persona": 6,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:51:06.707652-03:00",
+            "medio": "uid",
+            "resultado": "permitido",
+            "motivo": "Autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 27,
+            "persona": 1,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:51:06.257810-03:00",
+            "medio": "uid",
+            "resultado": "denegado",
+            "motivo": "Credencial bloqueada.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 26,
+            "persona": 1,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:51:05.846146-03:00",
+            "medio": "uid",
+            "resultado": "permitido",
+            "motivo": "Autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 25,
+            "persona": 6,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:46:25.697130-03:00",
+            "medio": "movil",
+            "resultado": "permitido",
+            "motivo": "Autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 24,
+            "persona": 6,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:46:25.697130-03:00",
+            "medio": "movil",
+            "resultado": "permitido",
+            "motivo": "Autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 23,
+            "persona": 6,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:46:25.697130-03:00",
+            "medio": "movil",
+            "resultado": "permitido",
+            "motivo": "Autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 22,
+            "persona": 6,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:46:25.697130-03:00",
+            "medio": "movil",
+            "resultado": "permitido",
+            "motivo": "Autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          }
+        ]
+      }
+    },
+    {
+      "prueba": "Historial ascendente",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/intentos-acceso/?ordering=fecha&page=1",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "count": 41,
+        "next": "http://127.0.0.1:8765/api/intentos-acceso/?ordering=fecha&page=2",
+        "previous": null,
+        "results": [
+          {
+            "id": 1,
+            "persona": 6,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:46:25.681284-03:00",
+            "medio": "movil",
+            "resultado": "permitido",
+            "motivo": "Autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 2,
+            "persona": 6,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:46:25.681284-03:00",
+            "medio": "movil",
+            "resultado": "permitido",
+            "motivo": "Autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 3,
+            "persona": 6,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:46:25.681284-03:00",
+            "medio": "movil",
+            "resultado": "permitido",
+            "motivo": "Autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 4,
+            "persona": 6,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:46:25.681284-03:00",
+            "medio": "movil",
+            "resultado": "permitido",
+            "motivo": "Autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 5,
+            "persona": 6,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:46:25.697130-03:00",
+            "medio": "movil",
+            "resultado": "permitido",
+            "motivo": "Autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 6,
+            "persona": 6,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:46:25.697130-03:00",
+            "medio": "movil",
+            "resultado": "permitido",
+            "motivo": "Autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 7,
+            "persona": 6,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:46:25.697130-03:00",
+            "medio": "movil",
+            "resultado": "permitido",
+            "motivo": "Autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 8,
+            "persona": 6,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:46:25.697130-03:00",
+            "medio": "movil",
+            "resultado": "permitido",
+            "motivo": "Autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 9,
+            "persona": 6,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:46:25.697130-03:00",
+            "medio": "movil",
+            "resultado": "permitido",
+            "motivo": "Autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          },
+          {
+            "id": 10,
+            "persona": 6,
+            "acceso": 1,
+            "fecha": "2026-12-04T01:46:25.697130-03:00",
+            "medio": "movil",
+            "resultado": "permitido",
+            "motivo": "Autorización individual vigente.",
+            "invitacion": null,
+            "solicitante": null,
+            "nombre_invitado": ""
+          }
+        ]
+      }
+    },
+    {
+      "prueba": "Aislamiento residente",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/intentos-acceso/?persona=6",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "count": 0,
+        "next": null,
+        "previous": null,
+        "results": []
+      }
+    },
+    {
+      "prueba": "Auditoría de duración",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/auditoria-duracion/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "count": 7,
+        "next": null,
+        "previous": null,
+        "results": [
+          {
+            "id": 7,
+            "site": 1,
+            "invitation": 3,
+            "actor": 2,
+            "changed_at": "2026-12-04T01:51:46.637426-03:00",
+            "previous_minutes": 30,
+            "new_minutes": 60
+          },
+          {
+            "id": 6,
+            "site": 1,
+            "invitation": null,
+            "actor": 2,
+            "changed_at": "2026-12-04T01:51:45.198869-03:00",
+            "previous_minutes": 1,
+            "new_minutes": 30
+          },
+          {
+            "id": 5,
+            "site": 1,
+            "invitation": null,
+            "actor": 2,
+            "changed_at": "2026-12-04T01:51:45.136680-03:00",
+            "previous_minutes": 30,
+            "new_minutes": 1
+          },
+          {
+            "id": 4,
+            "site": 1,
+            "invitation": null,
+            "actor": 2,
+            "changed_at": "2026-12-04T01:51:45.058355-03:00",
+            "previous_minutes": 30,
+            "new_minutes": 30
+          },
+          {
+            "id": 3,
+            "site": 1,
+            "invitation": null,
+            "actor": 2,
+            "changed_at": "2026-12-04T01:51:05.398596-03:00",
+            "previous_minutes": 1,
+            "new_minutes": 30
+          },
+          {
+            "id": 2,
+            "site": 1,
+            "invitation": null,
+            "actor": 2,
+            "changed_at": "2026-12-04T01:51:05.364547-03:00",
+            "previous_minutes": 30,
+            "new_minutes": 1
+          },
+          {
+            "id": 1,
+            "site": 1,
+            "invitation": null,
+            "actor": 2,
+            "changed_at": "2026-12-04T01:51:05.269777-03:00",
+            "previous_minutes": 30,
+            "new_minutes": 30
+          }
+        ]
+      }
+    },
+    {
+      "prueba": "Cuerpo manipulado",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/accesos/movil/",
+      "solicitud": {
+        "acceso": 1,
+        "persona": 6
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 400,
+      "respuesta": {
+        "detail": "Campos no permitidos: persona"
+      }
+    },
+    {
+      "prueba": "Lector sin autenticación",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/accesos/uid/",
+      "solicitud": {
+        "acceso": 1,
+        "uid": "[REDACTADO]"
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 401,
+      "respuesta": {
+        "detail": "Credencial de lector inválida."
+      }
+    },
+    {
+      "prueba": "Ruta inexistente JSON",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/no-existe/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "status": 404,
+      "respuesta": {
+        "detail": "La ruta solicitada no existe."
+      }
+    },
+    {
+      "prueba": "Objeto inexistente JSON",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/viviendas/999999999/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 404,
+      "respuesta": {
+        "detail": "El registro solicitado no existe."
+      }
+    },
+    {
+      "prueba": "CRUD crear persona",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/personas/",
+      "solicitud": {
+        "first_name": "Persona",
+        "last_name": "Entrega",
+        "email": "entrega1796359907032031600@example.com"
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 201,
+      "respuesta": {
+        "id": 101,
+        "first_name": "Persona",
+        "last_name": "Entrega",
+        "email": "entrega1796359907032031600@example.com",
+        "phone": ""
+      }
+    },
+    {
+      "prueba": "CRUD crear terreno",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/terrenos/",
+      "solicitud": {
+        "name": "Terreno entrega 1796359907032031600",
+        "administrator": 2
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 201,
+      "respuesta": {
+        "id": 101,
+        "name": "Terreno entrega 1796359907032031600",
+        "administrator": 2,
+        "duracion_invitaciones": 30
+      }
+    },
+    {
+      "prueba": "CRUD crear vivienda",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/viviendas/",
+      "solicitud": {
+        "site": 101,
+        "kind": "HOUSE",
+        "owner_ids": [
+          101
+        ]
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 201,
+      "respuesta": {
+        "id": 101,
+        "code": "101",
+        "reference": null,
+        "description": "",
+        "site": 101,
+        "site_name": "Terreno entrega 1796359907032031600",
+        "kind": "HOUSE",
+        "kind_label": "Casa",
+        "owners": [
+          {
+            "id": 101,
+            "first_name": "Persona",
+            "last_name": "Entrega",
+            "can_view_profile": true
+          }
+        ],
+        "memberships": [
+          {
+            "person": {
+              "id": 101,
+              "first_name": "Persona",
+              "last_name": "Entrega",
+              "can_view_profile": true
+            },
+            "role": "OWNER",
+            "role_label": "Propietario",
+            "since": null,
+            "assigned_by": null
+          }
+        ]
+      }
+    },
+    {
+      "prueba": "CRUD crear punto",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/puntos-acceso/",
+      "solicitud": {
+        "site": 101,
+        "name": "Puerta entrega",
+        "kind": "DOOR",
+        "dwelling": 101
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 201,
+      "respuesta": {
+        "id": 101,
+        "site": 101,
+        "dwelling": 101,
+        "name": "Puerta entrega",
+        "kind": "DOOR",
+        "enabled": true
+      }
+    },
+    {
+      "prueba": "CRUD editar personas",
+      "metodo": "PATCH",
+      "url": "http://127.0.0.1:8765/api/personas/101/",
+      "solicitud": {
+        "first_name": "Editada"
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 101,
+        "first_name": "Editada",
+        "last_name": "Entrega",
+        "email": "entrega1796359907032031600@example.com",
+        "phone": ""
+      }
+    },
+    {
+      "prueba": "CRUD detalle personas",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/personas/101/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 101,
+        "first_name": "Editada",
+        "last_name": "Entrega",
+        "email": "entrega1796359907032031600@example.com",
+        "phone": ""
+      }
+    },
+    {
+      "prueba": "CRUD editar terrenos",
+      "metodo": "PATCH",
+      "url": "http://127.0.0.1:8765/api/terrenos/101/",
+      "solicitud": {
+        "name": "Editado 1796359907032031600"
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 101,
+        "name": "Editado 1796359907032031600",
+        "administrator": 2,
+        "duracion_invitaciones": 30
+      }
+    },
+    {
+      "prueba": "CRUD detalle terrenos",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/terrenos/101/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 101,
+        "name": "Editado 1796359907032031600",
+        "administrator": 2,
+        "duracion_invitaciones": 30
+      }
+    },
+    {
+      "prueba": "CRUD editar viviendas",
+      "metodo": "PATCH",
+      "url": "http://127.0.0.1:8765/api/viviendas/101/",
+      "solicitud": {
+        "description": "Editada"
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 101,
+        "code": "101",
+        "reference": null,
+        "description": "Editada",
+        "site": 101,
+        "site_name": "Editado 1796359907032031600",
+        "kind": "HOUSE",
+        "kind_label": "Casa",
+        "owners": [
+          {
+            "id": 101,
+            "first_name": "Editada",
+            "last_name": "Entrega",
+            "can_view_profile": true
+          }
+        ],
+        "memberships": [
+          {
+            "person": {
+              "id": 101,
+              "first_name": "Editada",
+              "last_name": "Entrega",
+              "can_view_profile": true
+            },
+            "role": "OWNER",
+            "role_label": "Propietario",
+            "since": null,
+            "assigned_by": null
+          }
+        ]
+      }
+    },
+    {
+      "prueba": "CRUD detalle viviendas",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/viviendas/101/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 101,
+        "code": "101",
+        "reference": null,
+        "description": "Editada",
+        "site": 101,
+        "site_name": "Editado 1796359907032031600",
+        "kind": "HOUSE",
+        "kind_label": "Casa",
+        "owners": [
+          {
+            "id": 101,
+            "first_name": "Editada",
+            "last_name": "Entrega",
+            "can_view_profile": true
+          }
+        ],
+        "memberships": [
+          {
+            "person": {
+              "id": 101,
+              "first_name": "Editada",
+              "last_name": "Entrega",
+              "can_view_profile": true
+            },
+            "role": "OWNER",
+            "role_label": "Propietario",
+            "since": null,
+            "assigned_by": null
+          }
+        ]
+      }
+    },
+    {
+      "prueba": "CRUD editar puntos-acceso",
+      "metodo": "PATCH",
+      "url": "http://127.0.0.1:8765/api/puntos-acceso/101/",
+      "solicitud": {
+        "name": "Puerta editada"
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 101,
+        "site": 101,
+        "dwelling": 101,
+        "name": "Puerta editada",
+        "kind": "DOOR",
+        "enabled": true
+      }
+    },
+    {
+      "prueba": "CRUD detalle puntos-acceso",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8765/api/puntos-acceso/101/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 101,
+        "site": 101,
+        "dwelling": 101,
+        "name": "Puerta editada",
+        "kind": "DOOR",
+        "enabled": true
+      }
+    },
+    {
+      "prueba": "Asignación válida",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/viviendas/101/asignaciones/",
+      "solicitud": {
+        "person": 6,
+        "role": "TENANT"
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 201,
+      "respuesta": {
+        "person": {
+          "id": 6,
+          "first_name": "Luz",
+          "last_name": "Olmo",
+          "can_view_profile": true
+        },
+        "role": "TENANT",
+        "role_label": "Arrendatario",
+        "since": "2026-12-04",
+        "assigned_by": 2
+      }
+    },
+    {
+      "prueba": "Asignación duplicada",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/viviendas/101/asignaciones/",
+      "solicitud": {
+        "person": 6,
+        "role": "TENANT"
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 400,
+      "respuesta": {
+        "person": "La persona ya tiene una participación en esta vivienda."
+      }
+    },
+    {
+      "prueba": "Asignación sin autoridad",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/viviendas/101/asignaciones/",
+      "solicitud": {
+        "person": 6,
+        "role": "TENANT"
+      },
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 403,
+      "respuesta": {
+        "detail": "Esta cuenta no tiene permiso sobre el registro."
+      }
+    },
+    {
+      "prueba": "Borrado protegido",
+      "metodo": "DELETE",
+      "url": "http://127.0.0.1:8765/api/terrenos/101/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 400,
+      "respuesta": {
+        "detail": "Hay registros relacionados que impiden eliminar este recurso."
+      }
+    },
+    {
+      "prueba": "CRUD eliminar puntos-acceso",
+      "metodo": "DELETE",
+      "url": "http://127.0.0.1:8765/api/puntos-acceso/101/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 204,
+      "respuesta": null
+    },
+    {
+      "prueba": "CRUD eliminar viviendas",
+      "metodo": "DELETE",
+      "url": "http://127.0.0.1:8765/api/viviendas/101/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 204,
+      "respuesta": null
+    },
+    {
+      "prueba": "CRUD eliminar terrenos",
+      "metodo": "DELETE",
+      "url": "http://127.0.0.1:8765/api/terrenos/101/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 204,
+      "respuesta": null
+    },
+    {
+      "prueba": "CRUD eliminar personas",
+      "metodo": "DELETE",
+      "url": "http://127.0.0.1:8765/api/personas/101/",
+      "solicitud": null,
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 204,
+      "respuesta": null
+    },
+    {
+      "prueba": "Cancelar QR de vencimiento omitido",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8765/api/invitaciones/4/revocar/",
+      "solicitud": {},
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "[REDACTADO]"
+      },
+      "status": 200,
+      "respuesta": {
+        "id": 4,
+        "nombre_invitado": "Invitado Prueba",
+        "acceso": 1,
+        "solicitante": 1,
+        "duracion_minutos": 1,
+        "emitida_en": "2026-12-04T01:51:45.169225-03:00",
+        "vence_en": "2026-12-04T01:52:45.169225-03:00",
+        "estado": "revocada",
+        "link_qr": "http://127.0.0.1:8765/api/invitaciones/4/qr/",
+        "codigo_qr": "[REDACTADO]"
+      }
+    }
+  ]
+}

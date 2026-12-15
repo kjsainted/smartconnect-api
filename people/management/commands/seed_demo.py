@@ -26,6 +26,7 @@ class Command(BaseCommand):
                 defaults={"first_name": first, "last_name": last, "phone": f"000000{number:02}"},
             )
             people.append(person)
+        Person.objects.filter(pk__in=[p.pk for p in people if p.pk != people[1].pk], registered_by__isnull=True).update(registered_by=people[1])
         north, _ = Site.objects.get_or_create(name="Parque Norte", defaults={"administrator":people[1]})
         south, _ = Site.objects.get_or_create(name="Patio Sur", defaults={"administrator":people[1]})
         role = DwellingMembership.Role

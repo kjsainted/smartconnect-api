@@ -1,0 +1,393 @@
+newman
+
+SmartConnect · Entrega final TI3041
+
+□ 01 · Información, JWT y escenario
+└ Información pública
+  GET https://32-197-220-250.sslip.io/api/info/ [200 OK, 664B, 478ms]
+  √  HTTP 200
+  √  Integrantes
+
+└ 401 sin JWT
+  GET https://32-197-220-250.sslip.io/api/personas/ [401 Unauthorized, 588B, 144ms]
+  √  HTTP 401
+
+└ Login bruno
+  POST https://32-197-220-250.sslip.io/api/token/ [200 OK, 940B, 702ms]
+  √  HTTP 200
+
+└ Login lia
+  POST https://32-197-220-250.sslip.io/api/token/ [200 OK, 940B, 687ms]
+  √  HTTP 200
+
+└ Login luz
+  POST https://32-197-220-250.sslip.io/api/token/ [200 OK, 940B, 710ms]
+  √  HTTP 200
+
+└ Login teo
+  POST https://32-197-220-250.sslip.io/api/token/ [200 OK, 940B, 691ms]
+  √  HTTP 200
+
+└ Renovar JWT
+  POST https://32-197-220-250.sslip.io/api/token/refresh/ [200 OK, 695B, 145ms]
+  √  HTTP 200
+
+└ Descubrir puertas
+  GET https://32-197-220-250.sslip.io/api/puntos-acceso/?page_size=100 [200 OK, 765B, 181ms]
+  √  HTTP 200
+
+└ Descubrir personas
+  GET https://32-197-220-250.sslip.io/api/personas/?page_size=100 [200 OK, 1.09kB, 164ms]
+  √  HTTP 200
+
+└ Viviendas disponibles
+  GET https://32-197-220-250.sslip.io/api/viviendas/ [200 OK, 3kB, 242ms]
+  √  HTTP 200
+
+└ Terrenos disponibles
+  GET https://32-197-220-250.sslip.io/api/terrenos/ [200 OK, 662B, 153ms]
+  √  HTTP 200
+
+□ 02 · Seis pruebas y trabajador sin vivienda
+└ UID permitido
+  POST https://32-197-220-250.sslip.io/api/accesos/uid/ [201 Created, 672B, 697ms]
+  √  HTTP 201
+  √  Decisión
+
+└ UID permitido / persistencia
+  GET https://32-197-220-250.sslip.io/api/intentos-acceso/38/ [200 OK, 672B, 147ms]
+  √  HTTP 200
+  √  Registro persistido
+
+└ UID bloqueado
+  POST https://32-197-220-250.sslip.io/api/accesos/uid/ [201 Created, 659B, 697ms]
+  √  HTTP 201
+  √  Decisión
+
+└ UID bloqueado / persistencia
+  GET https://32-197-220-250.sslip.io/api/intentos-acceso/39/ [200 OK, 659B, 146ms]
+  √  HTTP 200
+  √  Registro persistido
+
+└ UID trabajador sin vivienda
+  POST https://32-197-220-250.sslip.io/api/accesos/uid/ [201 Created, 672B, 694ms]
+  √  HTTP 201
+  √  Decisión
+
+└ UID trabajador sin vivienda / persistencia
+  GET https://32-197-220-250.sslip.io/api/intentos-acceso/40/ [200 OK, 672B, 147ms]
+  √  HTTP 200
+  √  Registro persistido
+
+└ Móvil permitido
+  POST https://32-197-220-250.sslip.io/api/accesos/movil/ [201 Created, 674B, 149ms]
+  √  HTTP 201
+  √  Decisión
+
+└ Móvil permitido / persistencia
+  GET https://32-197-220-250.sslip.io/api/intentos-acceso/41/ [200 OK, 674B, 144ms]
+  √  HTTP 200
+  √  Registro persistido
+
+└ Móvil denegado
+  POST https://32-197-220-250.sslip.io/api/accesos/movil/ [201 Created, 677B, 147ms]
+  √  HTTP 201
+  √  Decisión
+
+└ Móvil denegado / persistencia
+  GET https://32-197-220-250.sslip.io/api/intentos-acceso/42/ [200 OK, 677B, 148ms]
+  √  HTTP 200
+  √  Registro persistido
+
+└ Predeterminado 30 minutos
+  PATCH https://32-197-220-250.sslip.io/api/terrenos/1/ [200 OK, 550B, 152ms]
+  √  HTTP 200
+
+└ Crear invitación 30 minutos
+  POST https://32-197-220-250.sslip.io/api/invitaciones/ [201 Created, 823B, 153ms]
+  √  HTTP 201
+
+└ Imagen QR autorizada
+  GET https://32-197-220-250.sslip.io/api/invitaciones/5/qr/ [200 OK, 1.32kB, 150ms]
+  √  HTTP 200
+  √  PNG
+
+└ Imagen QR ajena
+  GET https://32-197-220-250.sslip.io/api/invitaciones/5/qr/ [403 Forbidden, 541B, 143ms]
+  √  HTTP 403
+
+└ QR permitido
+  POST https://32-197-220-250.sslip.io/api/accesos/invitacion/ [201 Created, 661B, 154ms]
+  √  HTTP 201
+  √  Decisión
+
+└ QR permitido / persistencia
+  GET https://32-197-220-250.sslip.io/api/intentos-acceso/43/ [200 OK, 670B, 144ms]
+  √  HTTP 200
+  √  Registro persistido
+
+└ QR reutilizado
+  POST https://32-197-220-250.sslip.io/api/accesos/invitacion/ [201 Created, 532B, 148ms]
+  √  HTTP 201
+  √  Decisión
+  √  Sin datos personales
+
+└ QR reutilizado / persistencia
+  GET https://32-197-220-250.sslip.io/api/intentos-acceso/44/ [200 OK, 674B, 145ms]
+  √  HTTP 200
+  √  Registro persistido
+
+└ Rechazar ajuste consumido
+  PATCH https://32-197-220-250.sslip.io/api/invitaciones/5/duracion/ [400 Bad Request, 527B, 147ms]
+  √  HTTP 400
+
+□ 03 · Duración, revocación y puerta incorrecta
+└ Predeterminado 45 minutos
+  PATCH https://32-197-220-250.sslip.io/api/terrenos/1/ [200 OK, 550B, 150ms]
+  √  HTTP 200
+
+└ Nueva invitación usa predeterminado
+  POST https://32-197-220-250.sslip.io/api/invitaciones/ [201 Created, 823B, 155ms]
+  √  HTTP 201
+  √  45 minutos
+
+└ Restaurar predeterminado 30
+  PATCH https://32-197-220-250.sslip.io/api/terrenos/1/ [200 OK, 550B, 150ms]
+  √  HTTP 200
+
+└ Invitación anterior conserva 45
+  GET https://32-197-220-250.sslip.io/api/invitaciones/6/ [200 OK, 812B, 145ms]
+  √  HTTP 200
+  √  Emisión conservada
+
+└ Puerta incorrecta
+  POST https://32-197-220-250.sslip.io/api/accesos/invitacion/ [201 Created, 548B, 149ms]
+  √  HTTP 201
+  √  Decisión
+  √  Sin datos personales
+
+└ Puerta incorrecta / persistencia
+  GET https://32-197-220-250.sslip.io/api/intentos-acceso/45/ [200 OK, 690B, 146ms]
+  √  HTTP 200
+  √  Registro persistido
+
+└ Puerta incorrecta no consume
+  GET https://32-197-220-250.sslip.io/api/invitaciones/6/ [200 OK, 812B, 147ms]
+  √  HTTP 200
+  √  Sigue vigente
+
+└ Ajuste sin autoridad
+  PATCH https://32-197-220-250.sslip.io/api/invitaciones/6/duracion/ [403 Forbidden, 550B, 150ms]
+  √  HTTP 403
+
+└ Duración cero
+  PATCH https://32-197-220-250.sslip.io/api/invitaciones/6/duracion/ [400 Bad Request, 560B, 151ms]
+  √  HTTP 400
+
+└ Ajuste autorizado 60
+  PATCH https://32-197-220-250.sslip.io/api/invitaciones/6/duracion/ [200 OK, 808B, 157ms]
+  √  HTTP 200
+  √  Mismo código
+
+└ QR original tras ajuste
+  POST https://32-197-220-250.sslip.io/api/accesos/invitacion/ [201 Created, 661B, 154ms]
+  √  HTTP 201
+  √  Decisión
+
+└ QR original tras ajuste / persistencia
+  GET https://32-197-220-250.sslip.io/api/intentos-acceso/46/ [200 OK, 670B, 149ms]
+  √  HTTP 200
+  √  Registro persistido
+
+└ Crear invitación revocable
+  POST https://32-197-220-250.sslip.io/api/invitaciones/ [201 Created, 823B, 149ms]
+  √  HTTP 201
+
+└ Revocar invitación propia
+  POST https://32-197-220-250.sslip.io/api/invitaciones/7/revocar/ [200 OK, 808B, 148ms]
+  √  HTTP 200
+
+└ QR revocado
+  POST https://32-197-220-250.sslip.io/api/accesos/invitacion/ [201 Created, 528B, 146ms]
+  √  HTTP 201
+  √  Decisión
+  √  Sin datos personales
+
+└ QR revocado / persistencia
+  GET https://32-197-220-250.sslip.io/api/intentos-acceso/47/ [200 OK, 670B, 147ms]
+  √  HTTP 200
+  √  Registro persistido
+
+└ Auditoría de duración
+  GET https://32-197-220-250.sslip.io/api/auditoria-duracion/ [200 OK, 1.56kB, 149ms]
+  √  HTTP 200
+
+□ 04 · Historial, filtros y errores
+└ Página 1 descendente
+  GET https://32-197-220-250.sslip.io/api/intentos-acceso/?page=1&ordering=-fecha [200 OK, 2.77kB, 151ms]
+  √  HTTP 200
+
+└ Página 2 descendente
+  GET https://32-197-220-250.sslip.io/api/intentos-acceso/?page=2&ordering=-fecha [200 OK, 2.84kB, 150ms]
+  √  HTTP 200
+
+└ Orden ascendente
+  GET https://32-197-220-250.sslip.io/api/intentos-acceso/?page=1&ordering=fecha [200 OK, 2.77kB, 145ms]
+  √  HTTP 200
+
+└ Filtro QR denegados
+  GET https://32-197-220-250.sslip.io/api/intentos-acceso/?medio=qr&resultado=denegado [200 OK, 2.29kB, 149ms]
+  √  HTTP 200
+
+└ Residente no consulta trabajador
+  GET https://32-197-220-250.sslip.io/api/intentos-acceso/?persona=6 [200 OK, 513B, 149ms]
+  √  HTTP 200
+  √  Ámbito aislado
+
+└ Rechazar identidad manipulada
+  POST https://32-197-220-250.sslip.io/api/accesos/movil/ [400 Bad Request, 501B, 145ms]
+  √  HTTP 400
+
+└ JWT no autentica al lector
+  POST https://32-197-220-250.sslip.io/api/accesos/uid/ [401 Unauthorized, 530B, 143ms]
+  √  HTTP 401
+
+└ 404 de ruta JSON
+  GET https://32-197-220-250.sslip.io/api/no-existe/ [404 Not Found, 478B, 143ms]
+  √  HTTP 404
+
+└ 404 de objeto JSON
+  GET https://32-197-220-250.sslip.io/api/viviendas/999999999/ [404 Not Found, 528B, 140ms]
+  √  HTTP 404
+
+□ 05 · CRUD y asignación con limpieza
+└ Crear persona
+  POST https://32-197-220-250.sslip.io/api/personas/ [201 Created, 573B, 194ms]
+  √  HTTP 201
+
+└ Crear terreno
+  POST https://32-197-220-250.sslip.io/api/terrenos/ [201 Created, 552B, 144ms]
+  √  HTTP 201
+
+└ Crear vivienda
+  POST https://32-197-220-250.sslip.io/api/viviendas/ [201 Created, 878B, 176ms]
+  √  HTTP 201
+
+└ Crear punto
+  POST https://32-197-220-250.sslip.io/api/puntos-acceso/ [201 Created, 552B, 151ms]
+  √  HTTP 201
+
+└ Editar personas
+  PATCH https://32-197-220-250.sslip.io/api/personas/102/ [200 OK, 582B, 150ms]
+  √  HTTP 200
+
+└ Consultar personas
+  GET https://32-197-220-250.sslip.io/api/personas/102/ [200 OK, 582B, 150ms]
+  √  HTTP 200
+
+└ Editar terrenos
+  PATCH https://32-197-220-250.sslip.io/api/terrenos/102/ [200 OK, 561B, 150ms]
+  √  HTTP 200
+
+└ Consultar terrenos
+  GET https://32-197-220-250.sslip.io/api/terrenos/102/ [200 OK, 561B, 147ms]
+  √  HTTP 200
+
+└ Editar viviendas
+  PATCH https://32-197-220-250.sslip.io/api/viviendas/102/ [200 OK, 894B, 167ms]
+  √  HTTP 200
+
+└ Consultar viviendas
+  GET https://32-197-220-250.sslip.io/api/viviendas/102/ [200 OK, 894B, 160ms]
+  √  HTTP 200
+
+└ Editar puntos-acceso
+  PATCH https://32-197-220-250.sslip.io/api/puntos-acceso/102/ [200 OK, 564B, 149ms]
+  √  HTTP 200
+
+└ Consultar puntos-acceso
+  GET https://32-197-220-250.sslip.io/api/puntos-acceso/102/ [200 OK, 564B, 167ms]
+  √  HTTP 200
+
+└ Asignación válida
+  POST https://32-197-220-250.sslip.io/api/viviendas/102/asignaciones/ [201 Created, 629B, 164ms]
+  √  HTTP 201
+
+└ Asignación duplicada
+  POST https://32-197-220-250.sslip.io/api/viviendas/102/asignaciones/ [400 Bad Request, 539B, 155ms]
+  √  HTTP 400
+
+└ Asignación sin autoridad
+  POST https://32-197-220-250.sslip.io/api/viviendas/102/asignaciones/ [403 Forbidden, 528B, 151ms]
+  √  HTTP 403
+
+└ Borrado protegido
+  DELETE https://32-197-220-250.sslip.io/api/terrenos/102/ [400 Bad Request, 558B, 151ms]
+  √  HTTP 400
+
+└ Eliminar puntos-acceso
+  DELETE https://32-197-220-250.sslip.io/api/puntos-acceso/102/ [204 No Content, 431B, 149ms]
+  √  HTTP 204
+
+└ Eliminar viviendas
+  DELETE https://32-197-220-250.sslip.io/api/viviendas/102/ [204 No Content, 431B, 154ms]
+  √  HTTP 204
+
+└ Eliminar terrenos
+  DELETE https://32-197-220-250.sslip.io/api/terrenos/102/ [204 No Content, 431B, 155ms]
+  √  HTTP 204
+
+└ Eliminar personas
+  DELETE https://32-197-220-250.sslip.io/api/personas/102/ [204 No Content, 431B, 163ms]
+  √  HTTP 204
+
+□ 06 · Vencimiento real (espera 62 segundos)
+└ Predeterminado temporal 1 minuto
+  PATCH https://32-197-220-250.sslip.io/api/terrenos/1/ [200 OK, 549B, 146ms]
+  √  HTTP 200
+
+└ Crear QR que vencerá
+  POST https://32-197-220-250.sslip.io/api/invitaciones/ [201 Created, 822B, 151ms]
+  √  HTTP 201
+
+└ Restaurar 30 minutos
+  PATCH https://32-197-220-250.sslip.io/api/terrenos/1/ [200 OK, 550B, 148ms]
+  √  HTTP 200
+
+└ QR vencido
+  POST https://32-197-220-250.sslip.io/api/accesos/invitacion/ [201 Created, 527B, 170ms]
+  √  HTTP 201
+  √  Decisión
+  √  Sin datos personales
+
+└ QR vencido / persistencia
+  GET https://32-197-220-250.sslip.io/api/intentos-acceso/48/ [200 OK, 669B, 148ms]
+  √  HTTP 200
+  √  Registro persistido
+
+└ Rechazar reactivación vencida
+  PATCH https://32-197-220-250.sslip.io/api/invitaciones/8/duracion/ [400 Bad Request, 527B, 144ms]
+  √  HTTP 400
+
+┌─────────────────────────┬─────────────────────┬────────────────────┐
+│                         │            executed │             failed │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│              iterations │                   1 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│                requests │                  82 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│            test-scripts │                  82 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│      prerequest-scripts │                   2 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│              assertions │                 115 │                  0 │
+├─────────────────────────┴─────────────────────┴────────────────────┤
+│ total run duration: 1m 25.7s                                       │
+├────────────────────────────────────────────────────────────────────┤
+│ total data received: 27.07kB (approx)                              │
+├────────────────────────────────────────────────────────────────────┤
+│ average response time: 203ms [min: 140ms, max: 710ms, s.d.: 155ms] │
+└────────────────────────────────────────────────────────────────────┘
+
+(node:20116) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)

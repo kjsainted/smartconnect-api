@@ -1,13 +1,14 @@
-import {setAsciiBackground} from "./ascii.js?v=avance2-ascii-2";
+import {icon} from "./icons.js";
+import {request, pageRequest, hasInvitationLogin, signInForInvitations} from "./api.js";
+import {setAsciiBackground} from "./ascii.js?v=panel-1";
 
-// Cómo modificar
-// Cada módulo declara sus campos, su ruta y las funciones que presentan sus datos.
-// Para activar un recurso previsto, completa su entrada y cambia su estado a «activo».
-// Los colores, dimensiones y posiciones del escenario se editan en tokens.css.
 const personName = person => [person.first_name, person.last_name].join(" ");
 const MODULES = {
   people: {
-    endpoint: "/api/personas/", singular: "persona", plural: "Personas", state: "activo",
+    placeholder:"Buscar por nombre, correo o ID",
+    columns:["Nombre","Correo electrónico","Teléfono"],
+    cells:p => [personName(p),p.email,p.phone],
+    endpoint: "/api/personas/", singular: "persona", plural: "Personas",
     fields: [
       {name:"first_name", label:"Nombre", type:"text", required:true, max:100},
       {name:"last_name", label:"Apellido", type:"text", required:true, max:100},
@@ -19,16 +20,18 @@ const MODULES = {
     detail: p => [["ID",p.id],["Nombre",p.first_name],["Apellido",p.last_name],["Correo",p.email],["Teléfono",p.phone]]
   },
   housing: {
-    endpoint: "/api/viviendas/", singular:"vivienda", plural:"Viviendas", state:"activo",
+    placeholder:"Buscar por referencia, terreno o ID",
+    columns:["Vivienda","Terreno","Tipo","Descripción"],
+    cells:h => [h.reference || "Vivienda " + h.code,h.site_name,h.kind_label,h.description],
+    endpoint: "/api/viviendas/", singular:"vivienda", plural:"Viviendas",
     fields: [
-
       {name:"site", label:"Terreno", type:"select", required:true, optionsUrl:"/api/terrenos/"},
       {name:"kind", label:"Tipo de vivienda", type:"select", required:true,
        options:[{id:"HOUSE",name:"Casa"},{id:"APARTMENT",name:"Departamento"}]},
       {name:"description", label:"Descripción", type:"text", required:false, max:200},
       {name:"owner_ids", label:"Propietarios", type:"checkboxes", required:true, source:"people", read:"owners"}
     ],
-    title: h => h.reference || "Vivienda " + h.code, short: h => h.reference || h.code,
+    title: h => h.reference || "Vivienda " + h.code,
     summary: h => [h.description, h.owners.length + (h.owners.length === 1 ? " propietario" : " propietarios")],
     detail: h => [["ID",h.id],["Código",h.code],...(h.reference ? [["Referencia anterior",h.reference]] : []),
       ["Terreno",h.site_name],["Tipo",h.kind_label],["Descripción",h.description],
@@ -36,30 +39,76 @@ const MODULES = {
       ["Participación por persona",h.memberships.map(m => personName(m.person) + " · " + m.role_label +
         (m.assigned_by ? " · Asignó la persona con ID " + m.assigned_by : "") + (m.since ? " · Desde " + m.since : "")).join("\n")]]
   },
-  credentials: {plural:"Credenciales",state:"proximamente"},
+  credentials: {
+    placeholder:"Buscar por UID, estado o ID",
+    columns:["UID","Titular","Estado"],
+    cells:c => [c.uid,"ID " + c.person,c.active ? "Activa" : "Bloqueada"],
+    endpoint:"/api/credenciales/", singular:"credencial", plural:"Credenciales",
+    fields:[{name:"uid",label:"UID de la tarjeta",type:"text",required:true,max:128},
+      {name:"person",label:"Titular",type:"select",required:true,optionsUrl:"/api/personas/",optionLabel:personName},
+      {name:"active",label:"Estado",type:"select",required:true,options:[{id:"true",name:"Activa"},{id:"false",name:"Bloqueada"}]}],
+    title:c=>c.uid,
+    summary:c=>["Titular · ID "+c.person],
+    detail:c=>[["ID",c.id],["UID",c.uid],["Titular",c.person],["Estado",c.active ? "Activa" : "Bloqueada"]]
+  },
   sites: {
-    endpoint:"/api/terrenos/", singular:"terreno", plural:"Terrenos", state:"activo",
+    columns:["Terreno","Responsable","Duración de invitaciones"],
+    cells:s => [s.name,"ID " + s.administrator,s.duracion_invitaciones + " min"],
+    endpoint:"/api/terrenos/", singular:"terreno", plural:"Terrenos",
     fields:[{name:"name",label:"Nombre",type:"text",required:true,max:100},
       {name:"administrator",label:"Persona responsable",type:"select",required:true,optionsUrl:"/api/personas/",
        optionLabel:p=>"ID "+p.id+" · "+personName(p)}],
-    title:s=>s.name, short:s=>s.name, summary:s=>["Responsable · ID "+s.administrator],
+    title:s=>s.name, summary:s=>["Responsable · ID "+s.administrator],
     detail:s=>[["ID",s.id],["Nombre",s.name],["ID de responsable",s.administrator]]
   },
   accessPoints: {
-    endpoint:"/api/puntos-acceso/", singular:"punto de acceso", plural:"Puntos de acceso", state:"activo",
+    columns:["Punto de acceso","Terreno","Tipo","Estado"],
+    cells:p => [p.name,"ID " + p.site,p.kind === "GATE" ? "Portón" : "Puerta",p.enabled ? "Habilitado" : "Deshabilitado"],
+    endpoint:"/api/puntos-acceso/", singular:"punto de acceso", plural:"Puntos de acceso",
     fields:[{name:"name",label:"Nombre",type:"text",required:true,max:100},
       {name:"site",label:"Terreno",type:"select",required:true,optionsUrl:"/api/terrenos/"},
       {name:"dwelling",label:"ID de vivienda (vacío para acceso común)",type:"number"},
       {name:"kind",label:"Tipo",type:"select",required:true,options:[{id:"GATE",name:"Portón"},{id:"DOOR",name:"Puerta"}]}],
-    title:p=>p.name, short:p=>p.name, summary:p=>[p.dwelling ? "Vivienda · ID "+p.dwelling : "Acceso común"],
+    title:p=>p.name, summary:p=>[p.dwelling ? "Vivienda · ID "+p.dwelling : "Acceso común"],
     detail:p=>[["ID",p.id],["Nombre",p.name],["Tipo",p.kind==="GATE" ? "Portón" : "Puerta"],
       ["ID de terreno",p.site],["Vivienda",p.dwelling || "Acceso común"]]
+  },
+  history: {
+    endpoint:"/api/intentos-acceso/", singular:"intento", plural:"Historial",
+    title: r => "Intento " + r.id,
+    columns: ["Fecha y hora", "Acceso", "Medio", "Resultado"],
+    cells: r => [dateLabel(r.fecha), pointName(r.acceso), medium[r.medio], r.resultado],
+    detail:r => [["Fecha", dateLabel(r.fecha)], ["Acceso",pointName(r.acceso)], ["Medio", medium[r.medio]],
+      ["Resultado",r.resultado], ["Motivo",r.motivo], ["Persona", r.nombre_invitado || (r.persona ? "ID " + r.persona : "Sin identificar")],
+      ...(r.invitacion ? [["Invitación", r.invitacion],["Solicitante",r.solicitante]] : [])],
+    filters: [
+      ["medio","Medio",{"":"Todos los medios",uid:"RFID",movil:"Móvil",qr:"QR"}],
+      ["resultado","Resultado",{"":"Todos los resultados",permitido:"Permitido",denegado:"Denegado"}],
+      ["ordering","Orden",{"-fecha":"Más recientes",fecha:"Más antiguos"}]
+    ]
+  },
+  invitations: {
+    endpoint:"/api/invitaciones/", singular:"invitación", plural:"Invitaciones",
+    title:r => r.nombre_invitado,
+    columns:["Invitado","Acceso","Vencimiento","Estado"],
+    cells:r => [r.nombre_invitado, pointName(r.acceso), dateLabel(r.vence_en), r.estado],
+    detail:r => [["Invitado",r.nombre_invitado],["Acceso",pointName(r.acceso)],["Estado",r.estado],
+      ["Emisión",dateLabel(r.emitida_en)],["Vencimiento",dateLabel(r.vence_en)],["Duración",r.duracion_minutos + " min"]],
+    filters:[["estado","Estado",{"":"Todos los estados",vigente:"Vigentes",utilizada:"Utilizadas",revocada:"Revocadas",vencida:"Vencidas"}]],
+    fields:[
+      {name:"nombre_invitado",label:"Nombre del invitado",type:"text",required:true,max:120},
+      {name:"acceso",label:"Punto de acceso",type:"select",required:true,optionLabel:p => p.name + " · ID " + p.id}
+    ]
   }
 };
 const $ = id => document.getElementById(id);
 const stage = $("stage");
 const panel = $("panel");
-const state = {module:"people", records:[], index:0, phase:"loading", revision:0, saving:false};
+const state = {
+  module:"people", mode:"list", all:[], records:[], index:0, page:1, total:0,
+  points:new Map(), choices:[], phase:"loading", revision:0, saving:false
+};
+let qrUrl;
 const config = () => MODULES[state.module];
 const active = () => state.records[state.index];
 let panelRevision = 0;
@@ -70,14 +119,19 @@ const viewer = Number(stage.dataset.person);
 const managedSites = new Set(JSON.parse($("managed-sites").textContent));
 function ownLink(home) { return home.memberships.find(link => link.person.id === viewer); }
 function canAssign(home) { return managedSites.has(home.site) || ownLink(home)?.role === "ADMIN_OWNER"; }
-function canCreate() { return staff || (["housing","accessPoints"].includes(state.module) && managedSites.size > 0); }
+function canCreate() {
+  if (state.module === "invitations") return state.choices.length > 0;
+  if (state.module === "history") return false;
+  return state.module === "sites" ? staff : managedSites.size > 0;
+}
 function canEdit(record) {
-  if (!record) return false;
-  if (staff || state.module === "people") return true;
+  if (!record || isActivity()) return false;
+  if (state.module === "people") return record.id === viewer || managedSites.size > 0;
+  if (state.module === "credentials") return managedSites.size > 0;
   if (state.module === "housing") return canAssign(record);
   return managedSites.has(state.module === "sites" ? record.id : record.site);
 }
-function canDelete(record) { return canEdit(record) && (state.module !== "people" || staff); }
+function canDelete(record) { return canEdit(record) && (state.module !== "people" || managedSites.size > 0); }
 function announce(message) {
   clearTimeout(feedbackTimer);
   const status = panel.open ? panel.querySelector('[role="status"]') : $("feedback");
@@ -98,133 +152,321 @@ function button(label, action, className) {
   el.addEventListener("click", action);
   return el;
 }
-function resizeStage() {
-  setAsciiBackground(stage, state.module);
-  fitTitle();
+const PAGE_SIZE = 10;
+const medium = {uid:"RFID",movil:"Móvil",qr:"QR"};
+const dateFormat = new Intl.DateTimeFormat("es-CL", {
+  dateStyle:"short", timeStyle:"short", timeZone:"America/Santiago"
+});
+const dateLabel = value => dateFormat.format(new Date(value));
+const pointName = id => state.points.get(id)?.name || "Acceso " + id;
+const isActivity = () => Boolean(config().filters);
+const isCarousel = () => !isActivity() && state.mode === "cards";
+
+function control(symbol, label, action) {
+  const el = button("", action, "icon-button");
+  el.title = label;
+  el.setAttribute("aria-label", label);
+  el.append(icon(symbol));
+  return el;
 }
-function fitTitle() {
-  const title = $("title");
-  const width = title.parentElement.clientWidth;
-  let low = 14, high = 240;
-  while (high - low > 0.5) {
-    const size = (low + high)/2;
-    title.style.fontSize = size + "px";
-    if (title.offsetWidth <= width) low = size; else high = size;
+
+function actionsFor(record, index) {
+  const actions = element("div", undefined, "actions");
+  const name = config().title(record);
+  function act(callback) {
+    state.index = index;
+    callback();
   }
-  title.style.fontSize = low + "px";
+  if (canEdit(record)) actions.append(control("edit", "Editar " + name, () => act(() => showForm(true))));
+  if (canDelete(record)) actions.append(control("delete", "Eliminar " + name, () => act(confirmDelete)));
+  const open = control("right", "Ver ficha de " + name, () => act(showDetail));
+  if (state.module === "invitations" && record.estado === "vigente") {
+    open.replaceChildren(icon("invitations"));
+    open.title = "Ver QR de " + name;
+    open.setAttribute("aria-label", open.title);
+  }
+  actions.append(open);
+  return actions;
 }
-async function request(url, method="GET", data) {
-  const token = document.cookie.split("; ").find(item => item.startsWith("csrftoken="))?.slice(10) || "";
-  const headers = {"Accept":"application/json","X-CSRFToken":token};
-  if (data !== undefined) headers["Content-Type"] = "application/json";
-  let res;
-  try {
-    res = await fetch(url,{method,headers,credentials:"same-origin",body:JSON.stringify(data)});
-  } catch {
-    $("connection").textContent = "Sin conexión";
-    $("connection").dataset.online = "false";
-    throw new Error("No se pudo conectar con la API. Comprueba el servidor y vuelve a intentar.");
+
+function drawTable(start) {
+  const table = $("results");
+  const {columns, cells} = config();
+  const head = element("tr");
+  for (const label of ["ID", ...columns, "Acciones"]) {
+    const th = element("th", label);
+    th.scope = "col";
+    head.append(th);
   }
-  $("connection").textContent = "API conectada";
-  $("connection").dataset.online = "true";
-  if (res.status === 204) return null;
-  const payload = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = new Error(payload.detail || ("La API devolvió un error (" + res.status + ")."));
-    err.fields = payload;
-    throw err;
-  }
-  return payload;
+  table.tHead.replaceChildren(head);
+  const rows = state.records.slice(start, start + PAGE_SIZE).map((record, offset) => {
+    const index = start + offset;
+    const row = element("tr");
+    const open = () => {
+      state.index = index;
+      showDetail();
+    };
+    row.append(element("td", record.id, "record-id"));
+    const values = cells(record);
+    values.forEach((value, col) => {
+      const cell = element("td");
+      cell.dataset.label = columns[col];
+      if (col === 0) {
+        const name = button("", open, "record-title");
+        if (state.module === "people") name.append(element("span",config().short(record),"avatar"));
+        name.append(element("span",value));
+        cell.append(name);
+      } else if (["Resultado","Estado"].includes(columns[col])) {
+        const badge = element("span", value, "badge");
+        badge.dataset.status = value;
+        cell.append(badge);
+      } else {
+        cell.textContent = value || "—";
+      }
+      row.append(cell);
+    });
+    const tools = element("td");
+    tools.append(actionsFor(record, index));
+    row.append(tools);
+    row.addEventListener("click", event => {
+      if (!event.target.closest("button") && !getSelection().toString()) open();
+    });
+    return row;
+  });
+  table.tBodies[0].replaceChildren(...rows);
 }
-function nav() {
-  const menu = $("nav");
-  menu.replaceChildren(button("Inicio", () => openModule("people")));
-  for (const [key, info] of Object.entries(MODULES)) {
-    const pending = info.state !== "activo";
-    const item = button(info.plural, () => openModule(key));
-    if (pending) item.append(element("span","Próximamente","pending"));
-    item.disabled = pending;
-    if (key === state.module) item.setAttribute("aria-current","page");
-    menu.append(item);
-  }
-  const api = element("a","API");
-  api.href="/api/"; api.target="_blank"; api.rel="noopener";
-  menu.append(api);
-}
-function paint() {
+
+function drawCarousel() {
   const module = config();
   const cards = $("cards");
   cards.replaceChildren();
-  for (let offset=-3; offset<=1; offset++) {
-    const index = state.index + offset, record = state.records[index], selected = offset === 0;
-    const card = button("", () => selected ? showDetail() : select(index), "card" + (selected ? " active" : ""));
-    if (record) {
-      card.setAttribute("aria-label",(selected ? "Ver detalle de " : "Seleccionar ") + module.title(record));
-      card.append(element("span","ID " + record.id,"card-id"),element("strong",selected ? module.title(record) : module.short(record)));
-      if (selected) for (const line of module.summary(record).filter(Boolean)) card.append(element("small",line));
-      card.append(element("span",selected ? "Ver ficha →" : "Elegir","card-hint"));
-      card.title = [module.title(record), ...module.summary(record)].join(" · ");
-    } else {
-      card.disabled = true;
-      if (selected && state.phase === "ready") {
-        card.classList.add("empty");
-        card.append(element("strong","Sin registros"),element("small",canCreate() ? "Usa «Crear "+module.singular+"» para empezar." : "Aún no tienes registros asignados."));
-      } else if (selected) card.textContent = state.phase === "loading" ? "Cargando…" : "Sin conexión";
-      else card.setAttribute("aria-hidden","true");
+  for (let offset = -1; offset <= 1; offset++) {
+    const index = state.index + offset;
+    const record = state.records[index];
+    if (!record) {
+      cards.append(element("div"));
+      continue;
     }
+    const card = element("article", undefined, offset ? "card" : "card active");
+    const choose = button("", () => offset ? select(index) : showDetail(), "card-content");
+    choose.setAttribute("aria-label", (offset ? "Seleccionar " : "Ver ficha de ") + module.title(record));
+    choose.append(element("small","ID " + record.id), element("strong",module.title(record)));
+    for (const line of module.summary(record).filter(Boolean)) choose.append(element("span",line));
+    card.append(choose);
+    if (!offset) card.append(actionsFor(record,index));
     cards.append(card);
   }
-  $("caption").textContent = active() ? (state.index+1) + " de " + state.records.length : "0 de 0";
-  $("previous").disabled = state.index === 0 || !active();
-  $("next").disabled = state.index >= state.records.length - 1;
-  for (const id of ["edit","delete","copy"]) $(id).disabled = !active();
-  if (active()) $("json").href = module.endpoint + active().id + "/?format=json";
-  else $("json").removeAttribute("href");
-  $("edit").hidden = !canEdit(active());
-  $("delete").hidden = !canDelete(active());
-  $("create").hidden = !canCreate();
-  $("create").disabled = state.phase !== "ready";
 }
+
+function paint() {
+  const loading = state.phase === "loading";
+  const ready = state.phase === "ready";
+  const carousel = isCarousel();
+  const visible = ready && Boolean(active());
+  const count = isActivity() ? state.total : state.records.length;
+  const start = (state.page - 1) * PAGE_SIZE;
+  $("records").setAttribute("aria-busy", loading);
+  $("results").hidden = !visible || carousel;
+  $("cards").hidden = !visible || !carousel;
+  $("empty").hidden = visible;
+  $("pagination").hidden = !visible;
+  $("create").hidden = !canCreate();
+  $("create").disabled = !ready;
+  $("list-mode").setAttribute("aria-pressed", !carousel);
+  $("card-mode").setAttribute("aria-pressed", carousel);
+  if ($("results").hidden) $("results").tBodies[0].replaceChildren();
+  if ($("cards").hidden) $("cards").replaceChildren();
+  if (!visible) {
+    const box = $("empty");
+    box.replaceChildren();
+    if (loading) box.textContent = "Cargando…";
+    else if (state.phase === "locked") {
+      box.append(button("Confirmar identidad", confirmIdentity, "pill"));
+    } else if (state.phase === "error") {
+      box.append(element("p",state.message),button("Reintentar", () => loadRecords(), "pill"));
+    } else if ($("search").value) {
+      box.append(element("p","No hay coincidencias."),button("Borrar búsqueda",clearSearch,"pill"));
+    } else if (state.module === "invitations" && !canCreate()) {
+      box.textContent = "No hay invitaciones para mostrar. Tu cuenta no tiene accesos habilitados para invitar.";
+    } else box.textContent = "No hay registros para mostrar.";
+    return;
+  }
+  if (carousel) drawCarousel();
+  else drawTable(isActivity() ? 0 : start);
+  const position = carousel ? state.index + 1 : start + 1 + "–" + Math.min(start + PAGE_SIZE, count);
+  $("caption").textContent = position + " de " + count;
+  $("previous").disabled = carousel ? state.index === 0 : start === 0;
+  $("next").disabled = carousel ? state.index + 1 === count : start + PAGE_SIZE >= count;
+}
+
 function select(index) {
   if (state.saving || index < 0 || index >= state.records.length) return;
-  closePanel(false);
   state.index = index;
+  state.page = Math.floor(index / PAGE_SIZE) + 1;
   paint();
 }
-async function openModule(key, wantedId=null, fallbackIndex=3) {
-  if (state.saving) return;
+
+function move(direction) {
+  if (state.phase !== "ready" || (direction === -1 ? $("previous") : $("next")).disabled) return;
+  if (isCarousel()) return select(state.index + direction);
+  state.page += direction;
+  if (isActivity()) loadRecords();
+  else select((state.page - 1) * PAGE_SIZE);
+}
+
+function normalize(value) {
+  return String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+function searchRecords(wantedId, fallback = 0) {
+  const term = normalize($("search").value);
+  const id = /^#?\d+$/.test(term) ? Number(term.replace("#","")) : null;
+  state.records = state.all.filter(record => {
+    if (!term) return true;
+    if (id === record.id) return true;
+    if (term.startsWith("#") && id !== null) return false;
+    if (id !== null && state.module === "people") return record.phone === term;
+    return config().cells(record).some(value => value && normalize(value).includes(term));
+  });
+  const found = state.records.findIndex(record => record.id === wantedId);
+  if (wantedId && found === -1 && term) {
+    $("search").value = "";
+    return searchRecords(wantedId, fallback);
+  }
+  state.index = found >= 0 ? found : Math.max(0,Math.min(fallback,state.records.length-1));
+  state.page = Math.floor(state.index / PAGE_SIZE) + 1;
+  paint();
+}
+
+function clearSearch() {
+  $("search").value = "";
+  searchRecords();
+  $("search").focus();
+}
+
+function setupFilters() {
+  const box = $("filters");
+  box.replaceChildren();
+  box.hidden = !isActivity();
+  $("modes").hidden = $("search-box").hidden = isActivity();
+  $("search").placeholder = config().placeholder || "Buscar por nombre o ID";
+  $("search").setAttribute("aria-label",$("search").placeholder);
+  if (!isActivity()) return;
+  for (const [name, label, options] of config().filters) {
+    const filter = element("select");
+    filter.name = name;
+    filter.setAttribute("aria-label", label);
+    for (const [value, title] of Object.entries(options)) filter.append(new Option(title,value));
+    filter.onchange = () => {
+      state.page = 1;
+      loadRecords();
+    };
+    box.append(filter);
+  }
+  box.append(button("Actualizar", () => loadRecords(), "pill"));
+}
+
+async function loadRecords(wantedId = null, fallback = 0) {
   const revision = ++state.revision;
-  closePanel(false);
-  if (key !== state.module || !stage.querySelector(".ascii-pattern").textContent) setAsciiBackground(stage, key);
-  Object.assign(state,{module:key,phase:"loading",records:[],index:0});
-  nav();
-  $("title").textContent=config().plural;
-  $("module-label").textContent="MÓDULO · " + config().plural.toLocaleUpperCase("es");
-  $("create").textContent="Crear " + config().singular;
-  fitTitle(); paint();
+  state.phase = "loading";
+  state.records = [];
+  state.index = 0;
+  paint();
+  const module = config();
   try {
-    const records = await request(config().endpoint);
-    if (revision !== state.revision) return;
-    state.records=records;
-    const found = records.findIndex(r => r.id === wantedId);
-    state.index=found >= 0 ? found : Math.max(0,Math.min(fallbackIndex,records.length-1));
-    state.phase="ready"; paint();
+    if (state.module === "invitations" && !hasInvitationLogin()) {
+      state.phase = "locked";
+      paint();
+      confirmIdentity();
+      return;
+    }
+    if (isActivity()) {
+      const params = new URLSearchParams({page:state.page, page_size:PAGE_SIZE});
+      for (const filter of $("filters").querySelectorAll("select")) {
+        if (filter.value) params.set(filter.name,filter.value);
+      }
+      const requests = [pageRequest(module.endpoint + "?" + params), request("/api/puntos-acceso/?page_size=100")];
+      if (state.module === "invitations") requests.push(request("/api/puntos-acceso/?para_invitar=1&page_size=100"));
+      const [batch, points, choices] = await Promise.all(requests);
+      if (revision !== state.revision) return;
+      state.points = new Map(points.map(p => [p.id,p]));
+      state.choices = choices || [];
+      state.records = batch.results;
+      state.total = batch.count;
+      state.index = Math.max(0, state.records.findIndex(r => r.id === wantedId));
+      state.phase = "ready";
+      paint();
+    } else {
+      const rows = await request(module.endpoint + "?page_size=100");
+      if (revision !== state.revision) return;
+      state.all = rows;
+      state.phase = "ready";
+      searchRecords(wantedId, fallback);
+    }
   } catch (err) {
     if (revision !== state.revision) return;
-    state.phase="error"; paint();
-    startPanel("Error de conexión");
-    panel.append(element("p",err.message),button("Reintentar",() => openModule(key),"pill"));
+    if (state.module === "invitations" && !hasInvitationLogin()) {
+      state.phase = "locked";
+      paint();
+      confirmIdentity();
+      return;
+    }
+    if (err.status === 404 && state.page > 1) {
+      state.page = 1;
+      return loadRecords();
+    }
+    state.phase = "error";
+    state.message = err.message;
+    paint();
   }
+}
+
+function openModule() {
+  if (state.saving) {
+    history.replaceState(null, "", "#" + state.module);
+    return;
+  }
+  const hash = location.hash.slice(1);
+  const key = Object.hasOwn(MODULES,hash) ? hash : "people";
+  closePanel(false);
+  state.module = key;
+  state.page = 1;
+  state.all = [];
+  state.choices = [];
+  $("search").value = "";
+  for (const link of $("nav").querySelectorAll("a")) {
+    if (link.hash === "#" + key) link.setAttribute("aria-current","page");
+    else link.removeAttribute("aria-current");
+  }
+  $("title").textContent = config().plural;
+  document.title = config().plural + " · SmartConnect";
+  $("module-label").textContent = isActivity() ? "Actividad" : "Administración";
+  $("create").querySelector("span").textContent = "Crear " + config().singular;
+  setAsciiBackground($("hero"), key);
+  setupFilters();
+  loadRecords();
+}
+
+function releaseQR() {
+  if (qrUrl) URL.revokeObjectURL(qrUrl);
+  qrUrl = null;
 }
 function closePanel(restore=true) {
   if (state.saving) return;
+  releaseQR();
   ++panelRevision;
   if (panel.open) panel.close();
   panel.hidden=true;
-  if (restore) (returnFocus?.isConnected && returnFocus !== document.body ? returnFocus : $("create")).focus();
+  panel.replaceChildren();
+  if (restore) {
+    const fallback = $("menu").offsetWidth ? $("menu") : $("nav").querySelector("[aria-current]");
+    (returnFocus?.isConnected && returnFocus !== document.body ? returnFocus : fallback).focus();
+  }
 }
 function startPanel(title) {
+  releaseQR();
   if (panel.hidden) returnFocus=document.activeElement;
+  panel.scrollTop=0;
   const revision = ++panelRevision;
   panel.hidden=false;
   if (!panel.open) panel.showModal();
@@ -295,9 +537,134 @@ function addAccessAttempt(point) {
   panel.append(attempt, result);
 }
 
+function confirmIdentity() {
+  const rev = startPanel("Invitaciones");
+  const form = element("form");
+  const user = stage.dataset.username;
+  const label = element("label", "Contraseña de " + user, "field");
+  const password = element("input");
+  password.type = "password";
+  password.autocomplete = "current-password";
+  password.required = true;
+  label.append(password);
+  const error = element("p", "", "error");
+  error.setAttribute("role","alert");
+  const submit = element("button", "Continuar", "primary");
+  form.append(label,error,submit);
+  panel.append(element("p","Confirma tu identidad para acceder a los códigos QR."),form);
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    submit.disabled = true;
+    try {
+      await signInForInvitations(user, password.value);
+      password.value = "";
+      if (rev !== panelRevision) return;
+      closePanel(false);
+      await loadRecords();
+    } catch (err) {
+      error.textContent = err.status === 401 ? "Revisa tu contraseña e intenta de nuevo." : err.message;
+      password.select();
+    } finally {
+      submit.disabled = false;
+    }
+  };
+  password.focus();
+}
+
+async function invitationTools(record, rev) {
+  if (record.estado !== "vigente") return;
+  const endpoint = config().endpoint + record.id + "/";
+  const tools = element("div", undefined, "invitation-tools");
+  const qr = element("div", "Cargando QR…", "qr");
+  const actions = element("div", undefined, "panel-actions");
+  if (managedSites.has(state.points.get(record.acceso)?.site)) {
+    actions.append(button("Ajustar duración", () => changeInvitation(record, "duracion")));
+  }
+  actions.append(button("Revocar", () => changeInvitation(record, "revocar")));
+  tools.append(qr,actions);
+  panel.append(tools);
+  try {
+    const image = await request(endpoint + "qr/");
+    if (rev !== panelRevision) return;
+    qrUrl = URL.createObjectURL(image);
+    const img = element("img");
+    img.src = qrUrl;
+    img.alt = "QR de " + record.nombre_invitado;
+    const download = element("a", "Descargar QR", "pill");
+    download.href = qrUrl;
+    download.download = "invitacion-" + record.id + ".png";
+    qr.replaceChildren(img,download);
+  } catch (err) {
+    if (rev === panelRevision) qr.textContent = err.message;
+  }
+}
+
+function changeInvitation(record, action) {
+  const changingTime = action === "duracion";
+  startPanel(changingTime ? "Ajustar duración" : "Revocar invitación");
+  const form = element("form");
+  form.append(element("p", record.nombre_invitado + " · " + pointName(record.acceso)));
+  const minutes = element("input");
+  if (changingTime) {
+    const label = element("label","Minutos desde la emisión (1 a 1440)", "field");
+    Object.assign(minutes,{type:"number",min:1,max:1440,required:true,value:record.duracion_minutos});
+    label.append(minutes);
+    form.append(label);
+  } else {
+    form.append(element("p","El código QR dejará de funcionar. Esta acción es irreversible."));
+  }
+  const controls = element("div", undefined, "panel-actions");
+  const submit = element("button",changingTime ? "Guardar" : "Revocar","primary");
+  const error = element("p", "", "error");
+  error.setAttribute("role","alert");
+  controls.append(button("Cancelar",showDetail),submit);
+  form.append(error,controls);
+  panel.append(form);
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (state.saving) return;
+    state.saving = submit.disabled = true;
+    try {
+      const url = config().endpoint + record.id + "/" + action + "/";
+      await request(url,changingTime ? "PATCH" : "POST",changingTime ? {duracion_minutos:Number(minutes.value)} : {});
+      state.saving = false;
+      closePanel(false);
+      await loadRecords(record.id);
+      announce(changingTime ? "Duración actualizada." : "Invitación revocada.");
+    } catch (err) {
+      error.textContent = err.fields ? errorText(err.fields) : err.message;
+    } finally {
+      state.saving = submit.disabled = false;
+    }
+  };
+}
+
+function detailActions(record) {
+  const row = element("div",undefined,"panel-actions");
+  if (canEdit(record)) row.append(button("Editar",() => showForm(true)));
+  if (canDelete(record)) row.append(button("Eliminar",confirmDelete));
+  row.append(button("Copiar ID",async () => {
+    try {
+      await navigator.clipboard.writeText(String(record.id));
+      announce("ID copiado.");
+    } catch {
+      announce("ID " + record.id);
+    }
+  }));
+  if (state.module !== "invitations") {
+    const json = element("a","Ver JSON");
+    json.href = config().endpoint + record.id + "/?format=json";
+    json.target = "_blank";
+    json.rel = "noopener";
+    row.append(json);
+  }
+  panel.append(row);
+}
+
 async function showDetail() {
   if (!active() || state.saving) return;
-  const module=config(), id=active().id, rev=startPanel("Detalle de " + module.singular);
+  const module=config(), id=active().id, rev=startPanel("Detalle de " + module.singular + " · " + id);
   const loading=element("p","Cargando…"); panel.append(loading);
   try {
     const record=await request(module.endpoint+id+"/");
@@ -311,7 +678,8 @@ async function showDetail() {
     panel.append(detailList(rows));
     if (state.module === "accessPoints") addAccessAttempt(record);
     if (state.module === "housing" && canAssign(record)) panel.append(button("Asignar persona",()=>showAssignment(record),"pill"));
-    if (canEdit(record)) panel.append(button("Editar",()=>showForm(true),"pill"));
+    if (state.module === "invitations") invitationTools(record,rev);
+    detailActions(record);
   } catch (err) { if (rev === panelRevision) { loading.remove(); panelError(err); } }
 }
 async function showAssignment(home) {
@@ -351,7 +719,10 @@ async function showAssignment(home) {
       try {
         await request(url,"POST",data);
         state.saving = false;
-        await openModule("housing",home.id); await showDetail();
+        closePanel(false);
+        await loadRecords(home.id);
+        if (state.module !== "housing") return;
+        if (active()?.id === home.id) await showDetail();
         announce("Participación guardada en " + MODULES.housing.title(home) + ".");
       } catch (err) { error.textContent = err.fields ? errorText(err.fields) : err.message; }
       finally { state.saving = false; back.disabled = submit.disabled = false; submit.textContent = "Asignar"; }
@@ -392,7 +763,7 @@ async function showForm(editing) {
         }
         group.append(box);
       } else if (field.type === "select") {
-        const options = field.options || await request(field.optionsUrl);
+        const options = state.module === "invitations" ? state.choices : field.options || await request(field.optionsUrl);
         if (rev !== panelRevision) return;
         const label = element("label",field.label), select = element("select");
         label.htmlFor=fieldId; select.id=fieldId; select.name=field.name; select.required=field.required;
@@ -402,7 +773,7 @@ async function showForm(editing) {
           const option=element("option",field.optionLabel ? field.optionLabel(item) : item.name);
           option.value=item.id; select.append(option);
         }
-        select.value=record[field.name] || "";
+        select.value=record[field.name] ?? "";
         group.append(label,select);
       } else {
         const label=element("label",field.label); label.htmlFor=fieldId;
@@ -441,7 +812,13 @@ async function showForm(editing) {
     try {
       const result=await request(module.endpoint+(editing ? record.id+"/" : ""),editing ? "PUT" : "POST",data);
       state.saving=false;
-      await openModule(state.module,result.id);
+      closePanel(false);
+      if (state.module === "invitations") {
+        state.page = 1;
+        setupFilters();
+      }
+      await loadRecords(result.id);
+      if (module !== config()) return;
       if (active()?.id===result.id) await showDetail();
       announce((editing ? "Cambios guardados en " : "Registro creado: ") + module.title(result) + ".");
     } catch (err) {
@@ -461,7 +838,7 @@ function confirmDelete() {
   if (!canDelete(active()) || state.saving) return;
   const module=config(), record=active();
   startPanel("Eliminar " + module.singular);
-  panel.append(element("p","¿Eliminar a "+module.title(record)+"? Esta acción no se puede deshacer."));
+  panel.append(element("p","¿Eliminar «"+module.title(record)+"» (ID "+record.id+")? Esta acción no se puede deshacer."));
   const actions=element("div",undefined,"panel-actions");
   const error=element("p","","error"); error.setAttribute("role","alert");
   const submit=button("Eliminar",async ()=>{
@@ -470,7 +847,8 @@ function confirmDelete() {
     try {
       await request(module.endpoint+record.id+"/","DELETE");
       state.saving=false;
-      await openModule(state.module,null,state.index);
+      closePanel(false);
+      await loadRecords(null,state.index);
       announce("Registro eliminado: " + module.title(record) + ".");
     } catch (err) {error.textContent=err.message;}
     finally {state.saving=false; submit.disabled=false; submit.textContent="Eliminar";}
@@ -482,40 +860,57 @@ function setTheme(theme) {
   const label = theme === "claro" ? "Activar tema oscuro" : "Activar tema claro";
   $("theme").setAttribute("aria-label", label);
   $("theme").title = label;
+  $("theme").replaceChildren(icon(theme === "claro" ? "moon" : "sun"));
 }
+function setMode(mode) {
+  state.mode = mode;
+  state.page = Math.floor(state.index / PAGE_SIZE) + 1;
+  paint();
+  try { localStorage.setItem("smartconnect.vista",mode); } catch { /* Preferencia en memoria. */ }
+}
+function setMenu(open) {
+  $("menu").setAttribute("aria-expanded",String(open));
+  $("navigation").classList.toggle("expanded",open);
+}
+for (const el of document.querySelectorAll("[data-icon]")) el.prepend(icon(el.dataset.icon));
+for (const link of document.querySelectorAll(".utilities a")) link.append(icon("external"));
 try {
-  const saved = localStorage.getItem("smartconnect.tema");
-  if (saved === "claro" || saved === "oscuro") setTheme(saved);
-} catch { /* El tema sigue disponible cuando el navegador bloquea el almacenamiento. */ }
+  if (localStorage.getItem("smartconnect.vista") === "cards") state.mode = "cards";
+  if (localStorage.getItem("smartconnect.tema") === "claro") setTheme("claro");
+} catch { /* El modo y el tema siguen disponibles sin almacenamiento. */ }
+setTheme(document.documentElement.dataset.tema);
 $("theme").onclick = () => {
   const theme = document.documentElement.dataset.tema === "claro" ? "oscuro" : "claro";
   setTheme(theme);
   try { localStorage.setItem("smartconnect.tema",theme); } catch { /* Preferencia en memoria. */ }
 };
-$("previous").onclick = () => select(state.index - 1);
-$("next").onclick = () => select(state.index + 1);
-$("create").onclick=()=>showForm(false);
-$("edit").onclick=()=>showForm(true);
-$("delete").onclick=confirmDelete;
-$("copy").onclick=async ()=>{
-  const id=active()?.id;
-  if (!id) return;
-  try {await navigator.clipboard.writeText(String(id)); $("caption").textContent="ID copiado · "+id;}
-  catch {startPanel("Copiar ID"); panel.append(element("p",String(id)));}
+$("menu").onclick = () => setMenu($("menu").getAttribute("aria-expanded") !== "true");
+$("nav").onclick = event => {
+  if (event.target.closest("a")) setMenu(false);
 };
-panel.addEventListener("cancel",event=>{event.preventDefault();closePanel();});
-document.addEventListener("keydown",event=>{
-  if (event.altKey || event.ctrlKey || event.metaKey || state.saving) return;
-  if (event.key==="Escape" && panel.open) {event.preventDefault();closePanel(); return;}
-  if (event.target.closest("input,textarea,select,form") || !panel.hidden) return;
-  const actions={ArrowLeft:()=>select(state.index-1),ArrowRight:()=>select(state.index+1),
-    n:()=>showForm(false),e:()=>showForm(true),Delete:confirmDelete};
-  if (event.key==="Enter" && !event.target.closest("button,a")) {event.preventDefault();showDetail();}
-  const action=actions[event.key.length===1 ? event.key.toLowerCase() : event.key];
-  if (action) {event.preventDefault();action();}
+$("list-mode").onclick = () => setMode("list");
+$("card-mode").onclick = () => setMode("cards");
+$("search").oninput = () => searchRecords();
+$("previous").onclick = () => move(-1);
+$("next").onclick = () => move(1);
+$("create").onclick = () => showForm(false);
+panel.addEventListener("cancel",event => { event.preventDefault(); closePanel(); });
+document.addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || state.saving || panel.open) return;
+  if (event.key === "Escape") setMenu(false);
+  if (event.target.closest("input,textarea,select,form")) return;
+  if (event.key === "/" && !isActivity()) {
+    event.preventDefault();
+    $("search").focus();
+  }
+  if (event.key.toLowerCase() === "n" && canCreate()) showForm(false);
+  if (!isCarousel()) return;
+  if (event.key === "ArrowLeft") move(-1);
+  if (event.key === "ArrowRight") move(1);
+  if (event.key === "Enter" && !event.target.closest("button,a")) showDetail();
+  if (event.key.toLowerCase() === "e") showForm(true);
+  if (event.key === "Delete") confirmDelete();
 });
-window.addEventListener("resize",resizeStage);
-stage.classList.add("enter");
-setTimeout(()=>stage.classList.remove("enter"),1180);
-openModule("people");
-
+window.addEventListener("hashchange",openModule);
+new ResizeObserver(() => setAsciiBackground($("hero"),state.module)).observe($("hero"));
+openModule();

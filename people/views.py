@@ -1,5 +1,4 @@
 from rest_framework.exceptions import PermissionDenied
-
 from config.viewsets import ScopedViewSet
 from .models import Person
 from .serializers import PersonSerializer
@@ -8,16 +7,21 @@ from .serializers import PersonSerializer
 class PersonViewSet(ScopedViewSet):
     queryset = Person.objects.order_by("id")
     serializer_class = PersonSerializer
+    ordering_fields = ["id", "first_name", "last_name"]
+    search_fields = ["first_name", "last_name"]
 
     def scoped(self, queryset, *, write):
-        return queryset.filter(user=self.request.user)
+        from housing.scope import visible_people
+        return queryset.filter(pk__in=visible_people(self.request.user, write=write))
 
     def perform_create(self, serializer):
-        if not self.request.user.is_staff:
-            raise PermissionDenied("Solo el personal de gestión puede registrar personas.")
-        serializer.save()
+        from housing.scope import managed_sites, person_for
+        if not managed_sites(self.request.user).exists():
+            raise PermissionDenied("Se requiere administrar un terreno para registrar personas.")
+        serializer.save(registered_by=person_for(self.request.user))
 
     def perform_destroy(self, instance):
-        if not self.request.user.is_staff:
-            raise PermissionDenied("Solo el personal de gestión puede eliminar personas.")
+        from housing.scope import managed_sites
+        if not managed_sites(self.request.user).exists():
+            raise PermissionDenied("Se requiere administrar un terreno para eliminar personas.")
         instance.delete()

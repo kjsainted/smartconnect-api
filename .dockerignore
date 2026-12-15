@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+!.env.example
+.django-secret
+.reader-key
+*.sqlite3*
+__pycache__
+.venv
+staticfiles
+outputs
+work

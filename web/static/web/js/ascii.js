@@ -2,6 +2,38 @@ import {figures} from "./figures.js?v=avance2-ascii-2";
 
 // Cada módulo tiene un mosaico de caracteres. El contorno de Personas procede de la referencia del proyecto.
 const motifs = {
+  history: String.raw`        .-============-.
+     .='       |        '=.
+   .'          |           '.
+  /            |             \
+ :             |              :
+ |             +=====         |
+ :                            :
+  \                          /
+   '.                      .'
+     '=._              _.='
+         '============'`,
+  credentials: String.raw` .----------------------------------.
+ |                                  |
+ |==================================|
+ |==================================|
+ |                                  |
+ |    +-----+           )))         |
+ |    |--+--|         )  )))        |
+ |    +-----+           )))         |
+ |                                  |
+ |    ....  ....  ....  ....        |
+ '----------------------------------'`,
+  invitations: String.raw` .----------------------------------.
+ |\                                /|
+ |  '\                          /'  |
+ |     '\                    /'     |
+ |        '\              /'        |
+ |          .-\        /-.          |
+ |       .-'    '----'    '-.       |
+ |    .-'                    '-.    |
+ | .-'                          '-. |
+ '----------------------------------'`,
   people: String.raw`         :******:             :+*+**:             .+*****:              .+++:.
        .O*.    .*o.         +O+.   .*O+         .o*:    .*O:          *o+:..:*O*
        O+        :o        .#.        #.        **        .#         o*        oo
@@ -54,14 +86,14 @@ const motifs = {
 
 export function setAsciiBackground(stage, module) {
   const figure = stage.querySelector(".module-figure pre");
-  const drawing = figures[module];
+  const drawing = figures[module] || motifs[module];
   if (figure.textContent !== drawing) {
     const lines = drawing.split("\n");
     figure.style.setProperty("--figure-columns", Math.max(...lines.map(line => line.length)));
     figure.style.setProperty("--figure-lines", lines.length);
     figure.textContent = drawing;
   }
-  const art = motifs[module].split("\n");
+  const art = (motifs[module] || motifs.accessPoints).split("\n");
   const tileWidth = Math.max(...art.map(line => line.length)) + 6;
   const layer = stage.querySelector(".ascii-pattern");
   const columns = Math.ceil(stage.offsetWidth / 6) + tileWidth * 2;

@@ -10,7 +10,8 @@ class OwnerSerializer(serializers.ModelSerializer):
 
     def get_can_view_profile(self, person):
         user = self.context["request"].user
-        return user.is_staff or person.user_id == user.pk
+        from .scope import visible_people
+        return visible_people(user).filter(pk=person.pk).exists()
 
     class Meta:
         model = Person
@@ -18,6 +19,7 @@ class OwnerSerializer(serializers.ModelSerializer):
 
 
 class SiteSerializer(serializers.ModelSerializer):
+    duracion_invitaciones = serializers.IntegerField(source="invitation_minutes", min_value=1, max_value=1440, required=False)
     administrator = serializers.PrimaryKeyRelatedField(
         queryset=Person.objects.all(),
         error_messages={"does_not_exist": "Selecciona una persona existente."},
@@ -25,7 +27,7 @@ class SiteSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Site
-        fields = ("id", "name", "administrator")
+        fields = ("id", "name", "administrator", "duracion_invitaciones")
 
 
 class AccessPointSerializer(serializers.ModelSerializer):
@@ -87,6 +89,20 @@ class DwellingSerializer(serializers.ModelSerializer):
         if self.instance and self.instance.memberships.filter(person_id__in=values).exclude(role__in=OWNER_ROLES).exists():
             raise serializers.ValidationError("Una persona seleccionada ya tiene otro rol en esta vivienda.")
         return values
+
+    def validate(self, attrs):
+        from django.db.models import Q
+        site = attrs.get("site", getattr(self.instance, "site", None))
+        if site and "owner_ids" in attrs:
+            allowed = Person.objects.filter(
+                Q(dwelling_links__dwelling__site=site) | Q(jobs__site=site) |
+                Q(registered_by=site.administrator) | Q(pk=site.administrator_id)
+            )
+            if self.instance:
+                allowed = (allowed | self.instance.members.all()).distinct()
+            if allowed.filter(pk__in=attrs["owner_ids"]).distinct().count() != len(attrs["owner_ids"]):
+                raise serializers.ValidationError({"owner_ids": "Los propietarios deben pertenecer al ámbito del terreno."})
+        return attrs
 
     def replace_owners(self, dwelling, owner_ids):
         # Cambiar propietarios conserva arrendatarios, convivientes y fechas de vínculos vigentes.

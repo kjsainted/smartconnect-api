@@ -4,7 +4,7 @@
 
 API Django REST Framework para administrar personas, terrenos, viviendas y puntos de ingreso, con RFID simulado, JWT móvil e invitaciones QR de un uso. **Permitido no significa apertura física**: lector, cercanía y apertura están simulados.
 
-- [API AWS](https://32-197-220-250.sslip.io/api/info/) y [interfaz web](https://32-197-220-250.sslip.io/).
+- [API AWS](https://34-200-252-76.sslip.io/api/info/) y [interfaz web](https://34-200-252-76.sslip.io/).
 - [Repositorio](https://github.com/kjsainted/smartconnect-api), rama `feat/entrega-final`.
 - [Informe PDF](docs/informe-final.pdf), [ER](docs/modelo-er.md), [DDL real PostgreSQL](docs/modelo-fisico-postgresql.sql).
 - [Colección Postman para Apidog](docs/apidog/entrega-final.postman_collection.json), [defensa](docs/defensa.md).
@@ -111,7 +111,7 @@ Remove-Item Env:DJANGO_TEST_DATABASE
 
 La versión del panel suma una prueba de permisos para el selector de invitaciones, con 35 pruebas en total. La entrega anterior registró **34 pruebas** en [SQLite](docs/evidencias/tests-sqlite.txt) y [PostgreSQL AWS](docs/evidencias/tests-postgresql.txt), incluida concurrencia con clientes/conexiones independientes. SQLite usa archivo de pruebas en disco. El workflow está configurado para ambos motores. GitHub Actions no inició sus jobs por un bloqueo de facturación de la cuenta; los resultados publicados corresponden a ejecuciones reales en local y AWS.
 
-`scripts/verify_api.py` ejecuta 80 solicitudes reales, concurrencia y vencimiento, leyendo `SMARTCONNECT_PASSWORD` y `SMARTCONNECT_READER_KEY_FILE` (o `SMARTCONNECT_READER_KEY`) del entorno. Ejemplo: `python scripts/verify_api.py --base-url https://32-197-220-250.sslip.io --output docs/evidencias/aws.json`. La evidencia redacta credenciales. Usa datos ficticios y limpia los registros del CRUD.
+`scripts/verify_api.py` ejecuta 80 solicitudes reales, concurrencia y vencimiento, leyendo `SMARTCONNECT_PASSWORD` y `SMARTCONNECT_READER_KEY_FILE` (o `SMARTCONNECT_READER_KEY`) del entorno. Ejemplo: `python scripts/verify_api.py --base-url https://34-200-252-76.sslip.io --output docs/evidencias/aws.json`. La evidencia redacta credenciales. Usa datos ficticios y limpia los registros del CRUD.
 
 ## Despliegue y versiones
 

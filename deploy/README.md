@@ -1,20 +1,22 @@
 # Despliegue AWS de SmartConnect
 
-Verificado el 4 de diciembre de 2026 desde HTTPS:
-https://32-197-220-250.sslip.io/api/info/
+Verificado el 15 de diciembre de 2026 desde HTTPS:
+https://34-200-252-76.sslip.io/api/info/
 
 | Recurso | Valor |
 |---|---|
 | Región | us-east-1 |
 | Instancia | i-07721177ba0c6c073 · SmartConnect-Final |
 | Tipo / SO | t3.small · Ubuntu Server 24.04 |
-| IP pública observada | 32.197.220.250 |
+| IP pública observada | 34.200.252.76 |
 | Grupo de seguridad | sg-06011c920aba2279a |
 | Servicios | Caddy, Gunicorn/Django, PostgreSQL 16 |
 | Persistencia | Volúmenes pg_data, caddy_data/caddy_config y demo_state |
 | Directorio remoto | /home/ubuntu/smartconnect |
 | Puerto público | 443 HTTPS; 80 para certificado/redirección; 22 limitado a la IP del equipo de entrega |
 | Puertos privados | 8000 Django y 5432 PostgreSQL sin publicación al host |
+
+El 15 de diciembre se actualizó la aplicación a `ca4bfa6`. Las evidencias originales del 4 de diciembre corresponden a la IP anterior. Si usas un entorno privado en Apidog, cambia `base_url` a `https://34-200-252-76.sslip.io` antes de solicitar el JWT.
 
 ## Arquitectura y configuración
 

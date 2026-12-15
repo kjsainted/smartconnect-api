@@ -1,6 +1,6 @@
 # Contrato final de SmartConnect
 
-Base remota: https://34-200-252-76.sslip.io. Todos los ejemplos con IDs son ilustrativos: la colección descubre los IDs por nombre. El código de acceso de un QR se muestra redactado; se envía el valor real solamente en el entorno privado.
+Base remota: https://44-200-3-4.sslip.io. Todos los ejemplos con IDs son ilustrativos: la colección descubre los IDs por nombre. El código de acceso de un QR se muestra redactado; se envía el valor real solamente en el entorno privado.
 
 ## Autenticación y códigos
 

@@ -1,14 +1,14 @@
 # Despliegue AWS de SmartConnect
 
 Verificado el 15 de diciembre de 2026 desde HTTPS:
-https://34-200-252-76.sslip.io/api/info/
+https://44-200-3-4.sslip.io/api/info/
 
 | Recurso | Valor |
 |---|---|
 | Región | us-east-1 |
 | Instancia | i-07721177ba0c6c073 · SmartConnect-Final |
 | Tipo / SO | t3.small · Ubuntu Server 24.04 |
-| IP pública observada | 34.200.252.76 |
+| IP pública observada | 44.200.3.4 |
 | Grupo de seguridad | sg-06011c920aba2279a |
 | Servicios | Caddy, Gunicorn/Django, PostgreSQL 16 |
 | Persistencia | Volúmenes pg_data, caddy_data/caddy_config y demo_state |
@@ -16,7 +16,7 @@ https://34-200-252-76.sslip.io/api/info/
 | Puerto público | 443 HTTPS; 80 para certificado/redirección; 22 limitado a la IP del equipo de entrega |
 | Puertos privados | 8000 Django y 5432 PostgreSQL sin publicación al host |
 
-El 15 de diciembre se actualizó la aplicación a `ca4bfa6`. Las evidencias originales del 4 de diciembre corresponden a la IP anterior. Si usas un entorno privado en Apidog, cambia `base_url` a `https://34-200-252-76.sslip.io` antes de solicitar el JWT.
+El 15 de diciembre se actualizó la aplicación a `ca4bfa6`. Las evidencias originales del 4 de diciembre corresponden a la IP anterior. Si usas un entorno privado en Apidog, cambia `base_url` a `https://44-200-3-4.sslip.io` antes de solicitar el JWT.
 
 ## Arquitectura y configuración
 
@@ -61,7 +61,19 @@ Solo se desactiva redirección para el proceso de pruebas interno; el servicio p
 
 ## Mantenimiento del laboratorio
 
-AWS Academy y la instancia deben estar activos durante la defensa. La IP automática puede cambiar al detener/iniciar EC2. Si cambia, actualizar DOMAIN, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS, URL base de la colección y documentación, y recrear web/caddy con Compose.
+AWS Academy y la instancia deben estar activos durante la defensa. La IPv4 pública puede cambiar al volver a iniciar EC2. En esta instancia, `smartconnect-domain.service` consulta la IPv4 por IMDSv2 en cada arranque y actualiza `DOMAIN`, `DJANGO_ALLOWED_HOSTS` y `DJANGO_CSRF_TRUSTED_ORIGINS` en el archivo privado `.env`. Solo acepta la configuración de un único dominio sslip.io. Docker Compose aplica el cambio a web y Caddy. PostgreSQL conserva su volumen y su contenedor.
+
+Para obtener el enlace actual, ejecuta `grep '^DOMAIN=' .env` desde la raíz del proyecto en EC2 y antepone `https://` al dominio. Ajusta `base_url` en tu entorno de Apidog si cambia la IP. Para verificar el servicio usa `systemctl status smartconnect-domain.service` y comprueba `/api/info/` por HTTPS.
+
+En otra EC2 Ubuntu con la misma ruta, el usuario ubuntu debe poder ejecutar Docker y escribir en el directorio del proyecto. Después del primer despliegue, instala la unidad una sola vez desde la raíz del repositorio.
+
+```bash
+sudo install -m 644 deploy/smartconnect-domain.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now smartconnect-domain.service
+```
+
+Para repetir la sincronización usa `sudo systemctl restart smartconnect-domain.service`. Si vas a usar un dominio propio, desactiva antes la sincronización con `sudo systemctl disable --now smartconnect-domain.service`. Las pruebas locales se ejecutan con `python -m unittest deploy.test_sync_ec2_domain` y no requieren acceso a AWS.
 
 Antes de una actualización hacer respaldo de PostgreSQL en un destino privado:
 `docker compose --env-file .env -f deploy/compose.yaml exec -T db pg_dump -U smartconnect -d smartconnect > respaldo.sql`.
